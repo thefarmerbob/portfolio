@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>would you still love me if i was a worm</title>
+<meta name="description" content="A charcoal drawing that unravels into two plants growing around one another.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{ --paper:#b48d63; --ink:#221a14; --pink:#ff2fb4; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--paper)}
+  body{
+    background:
+      radial-gradient(ellipse 30% 22% at 18% 30%, rgba(80,52,28,.22), transparent 70%),
+      radial-gradient(ellipse 18% 14% at 82% 72%, rgba(80,52,28,.25), transparent 70%),
+      radial-gradient(ellipse 24% 18% at 60% 88%, rgba(80,52,28,.18), transparent 70%),
+      radial-gradient(ellipse 14% 10% at 90% 20%, rgba(80,52,28,.2), transparent 70%),
+      radial-gradient(ellipse 120% 100% at 50% 50%, transparent 55%, rgba(50,30,15,.45)),
+      var(--paper);
+    color:var(--ink); touch-action:none; -webkit-user-select:none; user-select:none; cursor:crosshair;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #paper{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .whisper{position:fixed;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;
+    font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:clamp(16px,2.2vw,22px);color:#c4007a;
+    text-shadow:0 0 14px rgba(255,47,180,.55);opacity:0;transition:opacity 1.4s ease;padding:0 16px}
+  .whisper.on{opacity:1}
+  .read{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity 1s ease;padding:16px}
+  .read.on{opacity:1}
+  .read p{max-width:34ch;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(20px,3.2vw,34px);line-height:1.35;
+    text-align:center;color:var(--ink);background:radial-gradient(ellipse at center, rgba(190,150,108,.94) 42%, transparent 72%);padding:56px 40px}
+  .read em{font-style:italic;color:#d4007f}
+</style>
+</head>
+<body>
+<canvas id="paper"></canvas>
+<canvas id="c" aria-label="An interactive retracing of a charcoal figure drawing. Its lines split into vines when touched, and the words of a poem swirl around her."></canvas>
+<div class="whisper" id="whisper"></div>
+<div class="read" id="read"><p>“All these years, they’ve been like two little <em>plants</em> sharing the same plot of <em>soil</em>, growing around one another, contorting to make room, taking certain unlikely positions. But in the end she has done something for him, she’s made a <em>new life</em> possible, and she can always feel good about that.”</p></div>
+<script>
+(async () => {
+const POEM = "All these years, they've been like two little plants sharing the same plot of soil, growing around one another, contorting to make room, taking certain unlikely positions. But in the end she has done something for him, she's made a new life possible, and she can always feel good about that.";
+const PINKWORDS = new Set(["plants","soil,","growing","new","life","possible,","room,","unlikely"]);
+const INK = "34,26,20", PINK = "255,47,180";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const data = await (await fetch("lines.json")).json();
+const ghostImg = new Image(); ghostImg.src = "original.jpg";
+const FW = data.w, FH = data.h;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mk=(w,h)=>{const c=document.createElement("canvas"); c.width=Math.max(1,Math.ceil(w)); c.height=Math.max(1,Math.ceil(h)); return c;};
+
+// ---------- static paper grain (drawn once, no CSS blending) ----------
+(function paper(){
+  const p=document.getElementById("paper"), w=Math.ceil(innerWidth/2), h=Math.ceil(innerHeight/2);
+  p.width=w; p.height=h; const g=p.getContext("2d"), im=g.createImageData(w,h), d=im.data;
+  for(let i=0;i<d.length;i+=4){ d[i]=70; d[i+1]=48; d[i+2]=28; d[i+3]=Math.random()*38; }
+  g.putImageData(im,0,0);
+  for(let i=0;i<260;i++){ g.strokeStyle=`rgba(255,235,205,${rand(.03,.08)})`; g.lineWidth=rand(.3,.8); const y=rand(0,h), x=rand(-50,w);
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x+rand(30,140),y+rand(-2,2)); g.stroke(); }
+})();
+
+// ---------- lines ----------
+const strokes=[];
+for(const raw of data.paths){
+  if(raw.length<2) continue;
+  const sm=[];
+  for(let i=0;i<raw.length-1;i++){
+    const p0=raw[Math.max(0,i-1)],p1=raw[i],p2=raw[i+1],p3=raw[Math.min(raw.length-1,i+2)];
+    const n=Math.max(1,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/4));
+    for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;
+      const f=(a,b,c,d)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);
+      sm.push({x:f(p0[0],p1[0],p2[0],p3[0]),y:f(p0[1],p1[1],p2[1],p3[1]),w:p1[2]+(p2[2]-p1[2])*t});}
+  }
+  const l=raw[raw.length-1]; sm.push({x:l[0],y:l[1],w:l[2]});
+  let acc=0;
+  for(let i=0;i<sm.length;i++){
+    const a=sm[Math.max(0,i-1)],b=sm[Math.min(sm.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,p=sm[i];
+    p.nx=-dy/L; p.ny=dx/L; if(i) acc+=Math.hypot(p.x-sm[i-1].x,p.y-sm[i-1].y);
+    p.ph=acc; p.s=0; p.cool=rand(0,1); p.jx=rand(-.9,.9); p.jy=rand(-.9,.9); p.jx2=rand(-1.4,1.4); p.jy2=rand(-1.4,1.4);
+    const e=Math.min(i,sm.length-1-i); p.w*=Math.min(1,.35+e*.18);
+  }
+  const hair=sm.every(p=>p.x>40&&p.x<340&&p.y>520&&p.y<810);
+  for(const p of sm) p.hair=hair;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const p of sm){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);}
+  strokes.push({pts:sm,dir:Math.random()<.5?1:-1,seed:Math.random()*6.28,hair,active:false,bb:[x0-100,y0-100,x1+100,y1+100]});
+}
+const allPts=strokes.flatMap(s=>s.pts);
+let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+for(const p of allPts){minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x);miny=Math.min(miny,p.y);maxy=Math.max(maxy,p.y);}
+let FCX=(minx+maxx)/2, FCY=(miny+maxy)/2;
+for(let it=0,step=.5;it<300;it++,step*=.985){ let far=null,fd=0; for(const p of allPts){const d=Math.hypot(p.x-FCX,p.y-FCY); if(d>fd){fd=d;far=p;}} FCX+=(far.x-FCX)*step*.1; FCY+=(far.y-FCY)*step*.1; }
+let FR=0; for(const p of allPts) FR=Math.max(FR,Math.hypot(p.x-FCX,p.y-FCY)); FR+=8;
+
+// ---------- state ----------
+let W,H,DPR,K,SX,SY,fontPx=18,maxDPR=1.5;
+let rot=-.08,rotV=0,spin=0,spinV=0;
+const chars=[]; let wordsCv=null, WS=0, rIn=0;
+const vines=[],blooms=[],seeds=[],flies=[],rings=[];
+let unbound=false,springT=0,bloomCount=0,ghostA=0,ghostT=0,readOn=false,lastInput=0,now=0;
+const hole={x:0,y:0,s:0}; const HOLE_R=150;
+const GM=230; let gardenCv=null, gardenDirty=true, calmCv=null, calmKey="";
+
+function layout(){
+  DPR=Math.min(maxDPR,devicePixelRatio||1); W=innerWidth; H=innerHeight;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  fontPx=clamp(W/64,14,21);
+  K=(Math.min(W,H)/2-fontPx*1.6)/FR*(W<H?.98:.9);
+  SX=W/2; SY=H/2;
+  sprites.clear(); buildWords(); calmKey=""; gardenDirty=true;
+}
+
+// ---------- words: one baked bitmap, rotated each frame ----------
+function buildWords(){
+  rIn=FR*K+fontPx*1.1; const rOut=Math.hypot(W,H)/2+fontPx;
+  const gap=Math.max(fontPx*3.6,40), turns=(rOut-rIn)/gap, th1=turns*Math.PI*2;
+  const lut=[]; let prev=null,acc=0; const N=Math.ceil(turns*400);
+  for(let i=0;i<=N;i++){ const th=i/N*th1, r=rIn+gap*th/(Math.PI*2), x=Math.cos(th)*r, y=Math.sin(th)*r;
+    if(prev) acc+=Math.hypot(x-prev.x,y-prev.y); prev={x,y,a:acc}; lut.push(prev); }
+  const at=(a)=>{ let lo=0,hi=lut.length-1; while(hi-lo>1){const m=(lo+hi)>>1; if(lut[m].a<a) lo=m; else hi=m;}
+    const p=lut[lo],q=lut[hi],t=(a-p.a)/((q.a-p.a)||1); return [p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t,Math.atan2(q.y-p.y,q.x-p.x)]; };
+  const font=`italic 600 ${fontPx}px "Cormorant Garamond", serif`;
+  ctx.font=font; chars.length=0;
+  const unit=POEM+"   ❀   "; let off=0, wid=0;
+  outer: while(true){
+    for(const word of unit.split(/(\s+)/)){
+      if(off>acc) break outer;
+      const pink=PINKWORDS.has(word.toLowerCase()), flower=word==="❀", ww=ctx.measureText(word).width;
+      for(let i=0;i<word.length;i++){
+        if(word[i]===" ") continue;
+        const x0=ctx.measureText(word.slice(0,i)).width, w=ctx.measureText(word.slice(0,i+1)).width-x0, a=off+x0+w/2;
+        if(a>acc) break;
+        const [x,y,ang]=at(a), rr=Math.hypot(x,y);
+        const alpha=Math.min(1,a/(fontPx*12))*(1-clamp((rr-rIn)/(Math.hypot(W,H)*.45),0,.6));
+        chars.push({ch:word[i],w,x,y,ang,alpha,pink,flower,word,wid,dx:0,dy:0,vx:0,vy:0,heat:0,sx:0,sy:0});
+      }
+      off+=ww; wid++;
+    }
+  }
+  WS=Math.ceil(rOut*2+fontPx*4);
+  wordsCv=mk(WS*DPR,WS*DPR); const g=wordsCv.getContext("2d"); g.font=font; g.textBaseline="middle";
+  for(const pass of [0,1]) for(const c of chars){
+    const hot=c.pink||c.flower; if((pass===1)!==hot) continue;
+    const co=Math.cos(c.ang),si=Math.sin(c.ang);
+    g.setTransform(DPR*co,DPR*si,-DPR*si,DPR*co,DPR*(WS/2+c.x),DPR*(WS/2+c.y));
+    if(hot){ g.shadowColor=`rgba(${PINK},.9)`; g.shadowBlur=6*DPR; g.fillStyle=`rgba(${PINK},${c.alpha})`; }
+    else { g.shadowBlur=0; g.fillStyle=`rgba(${INK},${.8*c.alpha})`; }
+    g.fillText(c.ch,-c.w/2,0);
+  }
+}
+const sprites=new Map();
+function sprite(ch,pink){
+  const key=(pink?"p":"i")+ch; let sp=sprites.get(key); if(sp) return sp;
+  const pad=pink?7:2, f=`italic 600 ${fontPx}px "Cormorant Garamond", serif`; ctx.font=f;
+  const w=ctx.measureText(ch).width, c=mk((w+pad*2)*DPR+1,(fontPx*1.5+pad*2)*DPR), g=c.getContext("2d");
+  g.scale(DPR,DPR); g.font=f; g.textBaseline="middle"; const cy=c.height/DPR/2;
+  if(pink){ g.shadowColor=`rgba(${PINK},.9)`; g.shadowBlur=6; }
+  g.fillStyle=pink?`rgb(${PINK})`:`rgb(${INK})`; g.fillText(ch,pad,cy);
+  sp={c,ox:pad*DPR,oy:c.height/2}; sprites.set(key,sp); return sp;
+}
+const toFig=(x,y)=>{const dx=(x-SX)/K,dy=(y-SY)/K,c=Math.cos(-rot),s=Math.sin(-rot);return [FCX+dx*c-dy*s,FCY+dx*s+dy*c];};
+const toScr=(fx,fy)=>{const dx=fx-FCX,dy=fy-FCY,c=Math.cos(rot),s=Math.sin(rot);return [SX+K*(dx*c-dy*s),SY+K*(dx*s+dy*c)];};
+
+// ---------- whisper / read ----------
+const wh=document.getElementById("whisper"); let whT=0;
+function whisper(t,ms=4200){ wh.textContent=t; wh.classList.add("on"); clearTimeout(whT); whT=setTimeout(()=>wh.classList.remove("on"),ms); }
+function toggleRead(on){ readOn=on===undefined?!readOn:on; document.getElementById("read").classList.toggle("on",readOn); }
+
+// ---------- vines & blooms (finished ones are baked into a bitmap) ----------
+const grid=new Map(); const cell=(x,y)=>((x/45)|0)+","+((y/45)|0);
+function spawnVine(p,big){
+  const key=cell(p.x,p.y), n=grid.get(key)||0;
+  if(n>=(p.hair?1:3)) return;
+  let alive=0; for(const v of vines) if(!v.dying) alive++;
+  if(alive>90){ const v=vines.find(v=>!v.dying); if(v) killVine(v); }
+  grid.set(key,n+1);
+  const side=Math.random()<.5?1:-1;
+  vines.push({key,root:{x:p.x,y:p.y},pts:[{x:p.x,y:p.y}],ang:Math.atan2(p.ny*side,p.nx*side)+rand(-.45,.45),
+    curl:rand(.015,.04)*(Math.random()<.5?1:-1),max:(big?rand(80,160):rand(40,105))*(p.hair?.55:1),len:0,leaves:[],nextLeaf:rand(8,14),
+    leafSide:1,bud:Math.random()<.5,w:rand(1.3,2.3),dying:false,shown:1,sway:rand(0,6.28),done:0,baked:false,acc:0});
+}
+function growVine(v,dt){
+  if(v.dying){ v.shown-=dt*.8; return; }
+  if(v.len>=v.max){ v.done+=dt; if(!v.baked && v.done>1.3){ v.baked=true; if(gardenCv&&!gardenDirty) drawVine(gardenCv.getContext("2d"),v,true); } return; }
+  const prog=v.len/v.max, step=Math.min(v.max-v.len,(48-prog*26)*dt), last=v.pts[v.pts.length-1];
+  v.ang+=v.curl*(1+prog*prog*10)*step*.6;
+  const nx=last.x+Math.cos(v.ang)*step, ny=last.y+Math.sin(v.ang)*step;
+  v.acc+=step;
+  if(v.acc<4 && v.pts.length>1){ last.x=nx; last.y=ny; } else { v.pts.push({x:nx,y:ny}); v.acc=0; }
+  v.len+=step; v.nextLeaf-=step;
+  if(v.nextLeaf<=0&&prog<.8){ v.pts.push({x:nx,y:ny}); v.acc=0; v.leaves.push({i:v.pts.length-2,side:v.leafSide,size:rand(6,11)*(1-prog*.5),born:now,pink:Math.random()<.2}); v.leafSide*=-1; v.nextLeaf=rand(10,17); }
+}
+function killVine(v){ if(v.dying) return; v.dying=true; grid.set(v.key,Math.max(0,(grid.get(v.key)||1)-1)); if(v.baked){ v.baked=false; gardenDirty=true; } }
+function killBloom(b){ if(b.dying) return; b.dying=true; if(b.baked){ b.baked=false; gardenDirty=true; } }
+function drawVine(g,v,still){
+  const total=v.pts.length; if(total<2) return;
+  const n=Math.max(2,Math.floor(total*clamp(v.shown,0,1))), alpha=clamp(v.shown*1.5,0,1);
+  const amp=still?0:.1*clamp(1-v.done,0,1)*Math.sin(now*1.1+v.sway);
+  const P=(i)=>{ const p=v.pts[i]; if(!amp) return [p.x,p.y]; const f=i/total, a=amp*f*f, dx=p.x-v.root.x, dy=p.y-v.root.y; return [v.root.x+dx-dy*a, v.root.y+dy+dx*a]; };
+  g.lineCap="round"; g.lineJoin="round"; g.strokeStyle=`rgba(${INK},${.75*alpha})`;
+  for(let c=0;c<3;c++){
+    const i0=Math.floor((n-1)*c/3), i1=Math.floor((n-1)*(c+1)/3); if(i1<=i0) continue;
+    g.beginPath(); let q=P(i0); g.moveTo(q[0],q[1]); for(let i=i0+1;i<=i1;i++){ q=P(i); g.lineTo(q[0],q[1]); }
+    g.lineWidth=v.w*(1-c*.3); g.stroke();
+  }
+  for(const L of v.leaves){
+    if(L.i>=n-1) continue;
+    const gr=still?1:Math.min(1,(now-L.born)/1.1), sz=L.size*(1-Math.pow(1-gr,3))*Math.min(1,v.shown*1.4);
+    const [x,y]=P(L.i),[x2,y2]=P(Math.max(0,L.i-1)), a=Math.atan2(y-y2,x-x2)+L.side;
+    const tx=x+Math.cos(a)*sz*2, ty=y+Math.sin(a)*sz*2, nx=-Math.sin(a)*sz*.7, ny=Math.cos(a)*sz*.7, mx=(x+tx)/2, my=(y+ty)/2;
+    g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(mx+nx,my+ny,tx,ty); g.quadraticCurveTo(mx-nx,my-ny,x,y);
+    g.fillStyle=L.pink?`rgba(${PINK},${.7*alpha})`:`rgba(70,50,30,${.42*alpha})`; g.fill(); g.lineWidth=.8; g.stroke();
+  }
+  if(v.bud && v.done>0 && !v.dying){
+    const [x,y]=P(total-1), r=2.6*Math.min(1,v.done/.8);
+    g.fillStyle=`rgba(${PINK},.18)`; g.beginPath(); g.arc(x,y,r*2.6,0,7); g.fill();
+    g.fillStyle=`rgba(${PINK},.95)`; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  }
+}
+function drawBloom(g,b){
+  const gr=b.baked?1:Math.min(1,(now-b.born)/1.5), e=(1-Math.pow(1-gr,4))*clamp(b.shown,0,1), r=b.size*e;
+  if(r<.3) return;
+  const open=.35+.65*e, base=b.rot+e*.6;
+  g.fillStyle=`rgba(${PINK},.12)`; g.beginPath(); g.arc(b.x,b.y,r*1.7,0,7); g.fill();
+  g.fillStyle=`rgba(${PINK},.62)`; g.strokeStyle=`rgba(${INK},.8)`; g.lineWidth=.9;
+  // petals built in world space (no save/restore churn)
+  for(let i=0;i<b.n;i++){
+    const a=base+i/b.n*Math.PI*2, c=Math.cos(a), s=Math.sin(a);
+    const T=(px,py)=>[b.x+px*c-py*s, b.y+px*s+py*c];
+    const p1=T(r*.5*open,-r*.45), p2=T(r*1.1,-r*.35*open), p3=T(r*1.15,0), p4=T(r*1.1,r*.35*open), p5=T(r*.5*open,r*.45);
+    g.beginPath(); g.moveTo(b.x,b.y); g.bezierCurveTo(p1[0],p1[1],p2[0],p2[1],p3[0],p3[1]); g.bezierCurveTo(p4[0],p4[1],p5[0],p5[1],b.x,b.y);
+    g.fill(); g.stroke();
+  }
+  g.fillStyle=`rgba(${INK},.9)`;
+  for(let i=0;i<7;i++){ const a=i*2.4+base, rr=r*.16*Math.sqrt(i/7); g.beginPath(); g.arc(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,1.1*e,0,7); g.fill(); }
+}
+function rebuildGarden(){
+  const sc=K*DPR; gardenCv=mk((FW+GM*2)*sc,(FH+GM*2)*sc);
+  const g=gardenCv.getContext("2d"); g.setTransform(sc,0,0,sc,GM*sc,GM*sc);
+  for(const v of vines) if(v.baked) drawVine(g,v,true);
+  for(const b of blooms) if(b.baked) drawBloom(g,b);
+  gardenDirty=false;
+}
+function bloomAt(x,y,size){
+  blooms.push({x,y,born:now,n:5+(Math.random()*3|0),size:size||rand(18,30),rot:rand(0,6.28),dying:false,shown:1,baked:false});
+  const alive=blooms.filter(b=>!b.dying); if(alive.length>36) killBloom(alive[0]);
+  bloomCount++; if(bloomCount===21) spring();
+}
+function nearestPt(fx,fy){ let best=null,bd=1e18; for(const p of allPts){const d=(p.x-fx)**2+(p.y-fy)**2; if(d<bd){bd=d;best=p;}} return [best,Math.sqrt(bd)]; }
+function burst(fx,fy,r,count){ let c=0; for(const st of strokes){ let hit=false; for(const p of st.pts){ const d=Math.hypot(p.x-fx,p.y-fy); if(d<r){ hit=true; p.s=Math.min(1,p.s+(1-d/r)); if(c<count&&Math.random()<.08){spawnVine(p,true);c++;} } } if(hit) st.active=true; } }
+
+// ---------- easter eggs ----------
+function spring(){ springT=7; whisper("she's made a new life possible",5200);
+  for(let i=0;i<14;i++){ const p=allPts[Math.random()*allPts.length|0]; setTimeout(()=>{bloomAt(p.x,p.y,rand(16,28)); burst(p.x,p.y,70,3);},i*140); } }
+function healAll(){ unbound=false; vines.forEach(killVine); blooms.forEach(killBloom); for(const p of allPts) p.cool=rand(1,3); }
+function unbindAll(){ if(unbound) return; unbound=true; whisper("contorting to make room, taking certain unlikely positions"); }
+function turnAround(){ rotV+=(Math.random()<.5?-1:1)*4.2; whisper("growing around one another",3200); }
+function showGhost(){ ghostT=5; whisper("the original drawing",2400); }
+let typed="";
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&readOn) toggleRead(false);
+  if(e.key.length!==1) return;
+  typed=(typed+e.key.toLowerCase()).slice(-12);
+  if(typed.endsWith("grow")||typed.endsWith("spring")) spring();
+  else if(typed.endsWith("heal")){ healAll(); whisper("and she can always feel good about that"); }
+  else if(typed.endsWith("unbind")||typed.endsWith("two")) unbindAll();
+  else if(typed.endsWith("turn")) turnAround();
+  else if(typed.endsWith("her")||typed.endsWith("original")) showGhost();
+  else if(typed.endsWith("read")) toggleRead();
+  lastInput=now;
+});
+
+// ---------- pointer ----------
+const ptr={x:-1e4,y:-1e4,fx:-1e4,fy:-1e4,down:false,moved:0,active:false,downT:0,hold:0,lastTap:-9,lastTapX:0,lastTapY:0};
+let scribble=0;
+function setPtr(e){ ptr.x=e.clientX; ptr.y=e.clientY; [ptr.fx,ptr.fy]=toFig(ptr.x,ptr.y); }
+addEventListener("pointermove",e=>{
+  const dx=e.clientX-ptr.x, dy=e.clientY-ptr.y;
+  if(ptr.down){ const rx=e.clientX-SX, ry=e.clientY-SY, tq=(rx*dy-ry*dx)/(rx*rx+ry*ry+3000); if(ptr.moved>10){ rotV+=tq*.55; spinV+=tq*.9; } ptr.moved+=Math.hypot(dx,dy); }
+  else if(ptr.active) scribble+=Math.min(200,Math.hypot(dx,dy));
+  setPtr(e); ptr.active=true; lastInput=now;
+});
+addEventListener("pointerdown",e=>{ setPtr(e); ptr.down=true; ptr.moved=0; ptr.active=true; ptr.downT=now; ptr.hold=0; lastInput=now; });
+addEventListener("pointerup",e=>{
+  if(!ptr.down) return; ptr.down=false;
+  if(ptr.hold>0){ if(ptr.hold>2.2) whisper("and she can always feel good about that"); ptr.hold=0; }
+  else if(ptr.moved<10 && now-ptr.downT<.45){
+    const dbl=now-ptr.lastTap<.35 && Math.hypot(ptr.x-ptr.lastTapX,ptr.y-ptr.lastTapY)<30;
+    ptr.lastTap=now; ptr.lastTapX=ptr.x; ptr.lastTapY=ptr.y; tap(ptr.x,ptr.y,dbl);
+  }
+  if(e.pointerType!=="mouse") ptr.active=false;
+});
+addEventListener("pointercancel",()=>{ptr.down=false;ptr.active=false;ptr.hold=0;});
+document.documentElement.addEventListener("mouseleave",()=>{ptr.active=false});
+addEventListener("wheel",e=>{ rotV+=e.deltaY*.0009; spinV+=e.deltaY*.0012; lastInput=now; },{passive:true});
+
+function tap(x,y,dbl){
+  if(readOn){ toggleRead(false); return; }
+  const cs=Math.cos(spin), sn=Math.sin(spin); let hit=null,hd=fontPx*.9;
+  for(const c of chars){ const sx=SX+c.x*cs-c.y*sn, sy=SY+c.x*sn+c.y*cs, d=Math.hypot(sx-x,sy-y); if(d<hd){hd=d;hit=c;c.sx=sx;c.sy=sy;} }
+  if(hit){ if(hit.flower){ spring(); return; } if(hit.pink){ plantWord(hit); return; } toggleRead(true); return; }
+  const [fx,fy]=toFig(x,y);
+  if(dbl && fx>30&&fx<360&&fy>500&&fy<830){ turnAround(); return; }
+  const [p,d]=nearestPt(fx,fy), bx=d<80?p.x:fx, by=d<80?p.y:fy;
+  bloomAt(bx,by); burst(bx,by,110,8);
+}
+function plantWord(c){
+  const [p]=nearestPt(...toFig(c.sx,c.sy));
+  seeds.push({text:c.word.replace(/[,.]/g,""),t:0,p,x0:c.sx,y0:c.sy,cx:SX+rand(-80,80),cy:SY+rand(-80,80)});
+}
+
+// ---------- line rendering (continuous runs, few draw calls) ----------
+function renderStrokes(g,list,intro){
+  if(!list.length) return;
+  const t=now, ink1=new Map(), ink2=new Map(), pink=new Map();
+  const B=(m,k)=>{let p=m.get(k); if(!p){p=new Path2D(); m.set(k,p);} return p;};
+  for(const s of list){
+    const pts=s.pts, n=Math.max(2,Math.floor(pts.length*intro));
+    let k1=null,k2=null,kp=null, pa,pb,pc;
+    for(let i=0;i<n;i++){
+      const p=pts[i], live=p.s>.001;
+      const off=live?p.s*10*Math.sin(p.ph*.075*s.dir+t*1.3+s.seed):0, br=live?p.s*2*Math.sin(t*.8+p.ph*.02):0;
+      const ax=p.x+p.nx*(off+br)+p.jx, ay=p.y+p.ny*(off+br)+p.jy, bx=p.x-p.nx*off, by=p.y-p.ny*off, cx=p.x+p.jx2+p.nx*off*.9, cy=p.y+p.jy2+p.ny*off*.9;
+      if(i){
+        const w=Math.max(1,Math.round(p.w*(1-p.s*.35)*1.15));
+        if(w!==k1){ B(ink1,w).moveTo(pa[0],pa[1]); k1=w; } B(ink1,w).lineTo(ax,ay);
+        const w2=Math.max(1,w-1); if(w2!==k2){ B(ink2,w2).moveTo(pc[0],pc[1]); k2=w2; } B(ink2,w2).lineTo(cx,cy);
+        if(p.s>.08){ const kk=Math.max(1,Math.round(p.w*.7+p.s*1.2))*10+Math.min(5,Math.ceil(p.s*5)); if(kk!==kp){ B(pink,kk).moveTo(pb[0],pb[1]); kp=kk; } B(pink,kk).lineTo(bx,by); }
+        else kp=null;
+      }
+      pa=[ax,ay]; pb=[bx,by]; pc=[cx,cy];
+    }
+  }
+  g.lineCap="round"; g.lineJoin="round";
+  for(const [k,path] of pink){ const w=(k/10)|0,a=k%10; g.strokeStyle=`rgba(${PINK},${.05+a*.03})`; g.lineWidth=w+7; g.stroke(path); g.strokeStyle=`rgba(${PINK},${.2+a*.15})`; g.lineWidth=w; g.stroke(path); }
+  for(const [w,path] of ink2){ g.strokeStyle=`rgba(${INK},.26)`; g.lineWidth=w*1.6; g.stroke(path); }
+  for(const [w,path] of ink1){ g.strokeStyle=`rgba(${INK},.82)`; g.lineWidth=w; g.stroke(path); }
+}
+const MARG=14;
+function drawLines(intro){
+  if(intro<1){ renderStrokes(ctx,strokes,intro); return; }
+  let key=""; for(const s of strokes) key+=s.active?"1":"0";
+  if(key!==calmKey || !calmCv){
+    calmKey=key; const sc=K*DPR;
+    if(!calmCv) calmCv=document.createElement("canvas");
+    const cw=Math.ceil((FW+MARG*2)*sc), ch=Math.ceil((FH+MARG*2)*sc);
+    if(calmCv.width!==cw||calmCv.height!==ch){ calmCv.width=cw; calmCv.height=ch; }
+    const g=calmCv.getContext("2d"); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cw,ch); g.setTransform(sc,0,0,sc,MARG*sc,MARG*sc);
+    renderStrokes(g,strokes.filter(s=>!s.active),1);
+  }
+  ctx.drawImage(calmCv,-MARG,-MARG,FW+MARG*2,FH+MARG*2);
+  renderStrokes(ctx,strokes.filter(s=>s.active),1);
+}
+
+// ---------- update ----------
+function update(dt){
+  if(ptr.down && ptr.moved<10 && now-ptr.downT>.55){
+    ptr.hold=now-ptr.downT-.55; const r=Math.min(260,40+ptr.hold*120);
+    for(const p of allPts){ const d=Math.hypot(p.x-ptr.fx,p.y-ptr.fy); if(d<r){ p.s*=Math.pow(.004,dt); p.cool=Math.max(p.cool,1.5);} }
+    for(const v of vines) if(!v.dying && Math.hypot(v.root.x-ptr.fx,v.root.y-ptr.fy)<r) killVine(v);
+    for(const b of blooms) if(Math.hypot(b.x-ptr.fx,b.y-ptr.fy)<r) killBloom(b);
+    if(ptr.hold>2.6) unbound=false;
+    if(Math.random()<dt*5) rings.push({x:ptr.x,y:ptr.y,t:0,r:r*K});
+  }
+  scribble*=Math.pow(.25,dt); if(scribble>Math.max(W,H)*2.2){ unbindAll(); scribble=0; }
+  const idle=now-lastInput>18 && now>8;
+  if(idle && flies.length<22 && Math.random()<dt*3){ const a=rand(0,6.28), r=rand(.3,1)*FR; flies.push({x:FCX+Math.cos(a)*r,y:FCY+Math.sin(a)*r,vx:0,vy:0,t:0,ph:rand(0,6)}); }
+  for(let i=flies.length-1;i>=0;i--){ const f=flies[i]; f.t+=dt;
+    f.vx+=(Math.sin(now*.7+f.ph)*8-f.vx*.5)*dt; f.vy+=(Math.cos(now*.6+f.ph*1.3)*8-f.vy*.5)*dt;
+    if(!idle){ const dx=f.x-ptr.fx,dy=f.y-ptr.fy,d=Math.hypot(dx,dy)+1; f.vx+=dx/d*400*dt; f.vy+=dy/d*400*dt; f.t+=dt*3; }
+    f.x+=f.vx*dt*6; f.y+=f.vy*dt*6; if(f.t>14) flies.splice(i,1); }
+
+  const R=95,R2=R*R,touch=ptr.active&&!readOn&&!(ptr.hold>0), decay=Math.pow(.55,dt), all=unbound||springT>0;
+  for(const st of strokes){
+    const bb=st.bb, near=touch && ptr.fx>bb[0]&&ptr.fx<bb[2]&&ptr.fy>bb[1]&&ptr.fy<bb[3];
+    if(!st.active && !near && !all) continue;
+    let mx=0;
+    for(const p of st.pts){
+      if(near){ const dx=p.x-ptr.fx,dy=p.y-ptr.fy,d2=dx*dx+dy*dy; if(d2<R2){ const f=1-Math.sqrt(d2)/R; p.s=Math.min(1,p.s+f*f*dt*4); } }
+      if(all) p.s+=(1-p.s)*dt*.5; else p.s*=decay;
+      if(p.cool>0) p.cool-=dt;
+      else if(p.s>.5 && Math.random()<dt*(unbound?.03:.3)*p.s*(p.hair?.25:1)){ spawnVine(p,false); p.cool=rand(2.5,6); }
+      if(p.s>mx) mx=p.s;
+    }
+    if(mx<.006){ if(st.active){ for(const p of st.pts) p.s=0; st.active=false; } } else if(mx>.02) st.active=true;
+  }
+  if(springT>0) springT-=dt;
+  for(let i=vines.length-1;i>=0;i--){ growVine(vines[i],dt); if(vines[i].shown<=0) vines.splice(i,1); }
+  for(let i=blooms.length-1;i>=0;i--){ const b=blooms[i];
+    if(b.dying){ b.shown-=dt*.9; if(b.shown<=0) blooms.splice(i,1); }
+    else if(!b.baked && now-b.born>1.6){ b.baked=true; if(gardenCv&&!gardenDirty) drawBloom(gardenCv.getContext("2d"),b); } }
+  rotV*=Math.pow(.32,dt); rot+=(rotV+(reduce?0:.012))*dt;
+  spinV*=Math.pow(.3,dt); spin-=(spinV+(reduce?0:.03))*dt*(readOn?.2:1);
+  if(ghostT>0){ ghostT-=dt; ghostA+=(1-ghostA)*dt*2; } else ghostA*=Math.pow(.2,dt);
+  for(const r of rings) r.t+=dt; while(rings.length&&rings[0].t>1.4) rings.shift();
+  for(let i=seeds.length-1;i>=0;i--){ const s=seeds[i]; s.t+=dt*.7;
+    if(s.t>=1){ bloomAt(s.p.x,s.p.y,rand(22,32)); burst(s.p.x,s.p.y,90,5); whisper(`“${s.text}”`,2400); seeds.splice(i,1); } }
+  if(ptr.active && !ptr.down && !readOn){ hole.x=ptr.x; hole.y=ptr.y; hole.s+=(1-hole.s)*Math.min(1,dt*8); } else hole.s*=Math.pow(.05,dt);
+}
+
+// ---------- draw ----------
+function drawWords(dt){
+  if(!wordsCv) return;
+  const fade=clamp((now-2.2)/2.5,0,1)*(readOn?.15:1); if(fade<=0) return;
+  const cs=Math.cos(spin), sn=Math.sin(spin);
+  ctx.globalAlpha=fade; ctx.setTransform(DPR*cs,DPR*sn,-DPR*sn,DPR*cs,DPR*SX,DPR*SY);
+  ctx.drawImage(wordsCv,-WS/2,-WS/2,WS,WS);
+  ctx.globalAlpha=1;
+  if(hole.s<.01) return;
+  // erase baked words under the pointer, redraw just those letters live (pushed + glowing)
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const gr=ctx.createRadialGradient(hole.x,hole.y,0,hole.x,hole.y,HOLE_R);
+  gr.addColorStop(0,`rgba(0,0,0,${hole.s})`); gr.addColorStop(.72,`rgba(0,0,0,${hole.s})`); gr.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.globalCompositeOperation="destination-out"; ctx.fillStyle=gr; ctx.fillRect(hole.x-HOLE_R,hole.y-HOLE_R,HOLE_R*2,HOLE_R*2);
+  ctx.globalCompositeOperation="source-over";
+  const damp=Math.pow(.02,dt), spr=1-Math.pow(.004,dt), cool=Math.pow(.4,dt), minR=FR*K+fontPx*.5;
+  for(const c of chars){
+    const sx=SX+c.x*cs-c.y*sn, sy=SY+c.x*sn+c.y*cs, rx=sx-hole.x, ry=sy-hole.y;
+    if(rx>HOLE_R||rx<-HOLE_R||ry>HOLE_R||ry<-HOLE_R){ if(c.heat){c.dx=c.dy=c.vx=c.vy=c.heat=0;} continue; }
+    const rd=Math.hypot(rx,ry); if(rd>HOLE_R){ c.dx=c.dy=c.vx=c.vy=c.heat=0; continue; }
+    const m=(rd<HOLE_R*.72?1:1-(rd-HOLE_R*.72)/(HOLE_R*.28))*hole.s;
+    if(ptr.active){ const dx=sx+c.dx-ptr.x, dy=sy+c.dy-ptr.y, d=Math.hypot(dx,dy); if(d<120){ const f=1-d/120; c.vx+=dx/(d||1)*f*f*2400*dt; c.vy+=dy/(d||1)*f*f*2400*dt; c.heat=Math.min(1,c.heat+f*dt*5); } }
+    c.vx*=damp; c.vy*=damp; c.dx+=c.vx*dt; c.dy+=c.vy*dt; c.dx-=c.dx*spr; c.dy-=c.dy*spr; c.heat=Math.max(1e-6,c.heat*cool);
+    let x=sx+c.dx, y=sy+c.dy; const rr=Math.hypot(x-SX,y-SY);
+    if(rr<minR){ const k=minR/rr; x=SX+(x-SX)*k; y=SY+(y-SY)*k; }
+    const ang=c.ang+spin, co=Math.cos(ang), si=Math.sin(ang), h=(c.pink||c.flower)?1:c.heat, al=fade*c.alpha*m;
+    ctx.setTransform(co,si,-si,co,DPR*x,DPR*y);
+    if(h<.98){ const sp=sprite(c.ch,false); ctx.globalAlpha=.8*al*(1-h); ctx.drawImage(sp.c,-c.w/2*DPR-sp.ox,-sp.oy); }
+    if(h>.02){ const sp=sprite(c.ch,true); ctx.globalAlpha=al*h; ctx.drawImage(sp.c,-c.w/2*DPR-sp.ox,-sp.oy); }
+  }
+  ctx.globalAlpha=1;
+}
+function drawOverlays(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  for(const r of rings){ const k=r.t/1.4; ctx.strokeStyle=`rgba(${PINK},${(1-k)*.5})`; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(r.x,r.y,r.r*(.4+k*.6),0,7); ctx.stroke(); }
+  if(!seeds.length) return;
+  ctx.font=`italic 600 ${fontPx}px "Cormorant Garamond", serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle=`rgb(${PINK})`;
+  for(const s of seeds){
+    const e=s.t<.5?2*s.t*s.t:1-Math.pow(-2*s.t+2,2)/2, [tx,ty]=toScr(s.p.x,s.p.y), u=1-e;
+    const x=u*u*s.x0+2*u*e*s.cx+e*e*tx, y=u*u*s.y0+2*u*e*s.cy+e*e*ty, sc=1-e*.6, a=s.t*6;
+    ctx.globalAlpha=1-e*e*.8; ctx.setTransform(DPR*sc*Math.cos(a),DPR*sc*Math.sin(a),-DPR*sc*Math.sin(a),DPR*sc*Math.cos(a),DPR*x,DPR*y);
+    ctx.fillText(s.text,0,0);
+  }
+  ctx.globalAlpha=1; ctx.textAlign="start";
+}
+function drawFig(){
+  const c=Math.cos(rot)*K*DPR, s=Math.sin(rot)*K*DPR;
+  ctx.setTransform(c,s,-s,c,DPR*SX-(FCX*c-FCY*s),DPR*SY-(FCX*s+FCY*c));
+  if(ghostA>.01 && ghostImg.complete){ ctx.globalAlpha=ghostA*.5; ctx.drawImage(ghostImg,0,0,FW,FH); ctx.globalAlpha=1; }
+  drawLines(Math.min(1,1-Math.pow(1-Math.min(1,now/4.2),3)));
+  if(gardenDirty||!gardenCv) rebuildGarden();
+  if(vines.length||blooms.length) ctx.drawImage(gardenCv,-GM,-GM,FW+GM*2,FH+GM*2);
+  for(const v of vines) if(!v.baked) drawVine(ctx,v,false);
+  for(const b of blooms) if(!b.baked) drawBloom(ctx,b);
+  for(const f of flies){ const a=Math.min(1,f.t/2)*Math.min(1,(14-f.t)/2)*(.6+.4*Math.sin(now*4+f.ph));
+    ctx.fillStyle=`rgba(${PINK},${a*.18})`; ctx.beginPath(); ctx.arc(f.x,f.y,7,0,7); ctx.fill();
+    ctx.fillStyle=`rgba(${PINK},${a})`; ctx.beginPath(); ctx.arc(f.x,f.y,2,0,7); ctx.fill(); }
+}
+
+const perf={sum:0,n:0};
+let last=performance.now(), start=last-(parseFloat((location.search.match(/t=([\d.]+)/)||[])[1])||0)*1000;
+function frame(t){
+  const raw=(t-last)/1000, dt=Math.min(.05,raw); last=t; now=(t-start)/1000;
+  if(now>6 && document.visibilityState==="visible"){ perf.sum+=raw; perf.n++; if(perf.n>=90){ const avg=perf.sum/perf.n; perf.sum=perf.n=0; if(avg>.024 && maxDPR>1){ maxDPR=1; layout(); } } }
+  update(dt);
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+  drawWords(dt);
+  drawFig();
+  drawOverlays();
+  requestAnimationFrame(frame);
+}
+await document.fonts.load(`italic 600 18px "Cormorant Garamond"`).catch(()=>{});
+layout();
+let rz=0; addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(layout,150); });
+requestAnimationFrame(frame);
+setTimeout(()=>{ if(lastInput===0) whisper("touch her, gently",3600); },5200);
+})();
+</script>
+</body>
+</html>

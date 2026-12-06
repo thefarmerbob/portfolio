@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#9cb78c">
+<meta name="theme-color" content="#95B887">
 <title>Happy Birthday Robert</title>
 <meta name="description" content="tap to blow out the candles and make a wish.">
 <meta property="og:title" content="happy birthday, robby <3">
@@ -19,7 +19,7 @@
     src: url(fonts/caveat-latin.woff2) format('woff2');
   }
   :root {
-    --green: #9cb78c;
+    --green: #95B887;
     --ink: #1a1a1a;
     --red: #C52224;
     --pink: #EC9FB9;
@@ -823,7 +823,7 @@
     prog.classList.remove('on');
     stopMusic();
     await wait(900);
-    document.querySelector('meta[name=theme-color]').content = '#9cb78c';
+    document.querySelector('meta[name=theme-color]').content = '#95B887';
     await anim(night, [{ opacity: 1 }, { opacity: 0 }], { duration: 1600, easing: 'ease-in-out' }).finished;
     night.classList.remove('on');
     notesEl.scrollTop = 0;

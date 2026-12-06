@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>projects (test)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #95B887; overscroll-behavior: none; }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+
+  /* Every frame lives in one place on the page at a time. The wheel moves them
+     along: each step, every frame slides into the next spot, the next one up
+     takes the big spot over the wheel, and the one that was there goes round
+     to the back of the grid. */
+  .card { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
+  .card .inner { position: absolute; inset: 0; transition: filter .3s ease, scale .3s ease; }
+  .card .pic { position: absolute; inset: 3.4% 3%; background: #fff center / cover no-repeat; }
+  .card svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .card svg path { fill: none; stroke: #000; stroke-width: 2.4px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .card.blank { cursor: default; }
+  .card:not(.blank):hover .inner { scale: 1.04; filter: drop-shadow(0 0 12px rgba(58,107,39,.45)); }
+
+  #caption { position: absolute; text-align: center; pointer-events: none; transition: opacity .35s ease, translate .35s ease; }
+  #caption.off { opacity: 0; translate: 0 6px; }
+  #caption .nm { display: block; font: 400 max(11px, .78vw)/1 'DM Mono', monospace; color: #1a2e10; text-transform: uppercase; letter-spacing: .2em; }
+  #caption .ds { display: block; margin-top: 1.1vh; font: 300 max(11px, .76vw)/1.6 'DM Mono', monospace; color: #3f5c30; letter-spacing: .04em; }
+  #wheel { position: absolute; overflow: visible; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+  #back-link { position: fixed; bottom: .8vw; left: 1.5vw; width: max(44px, 3vw); z-index: 10; filter: brightness(0); transition: transform .2s ease, filter .2s ease; }
+  #back-link:hover { transform: scale(1.05); filter: brightness(1); }
+  #back-link img { width: 100%; display: block; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="caption" class="off"><span class="nm"></span><span class="ds"></span></div>
+  <svg id="wheel" viewBox="0 0 212 211" aria-hidden="true">
+    <!-- Mara's wheel (svgs/rat/wheel.svg), turned about its middle -->
+    <g id="spin"><image href="svgs/rat/wheel.svg" x="0" y="0" width="212" height="211"/></g>
+    <g id="ratbox"><image id="rat" href="svgs/rat/rat-walk-1.svg" x="58" y="122" width="96" height="65"/></g>
+  </svg>
+</div>
+
+<a id="back-link" href="home.html" title="Go back"><img src="svgs/data-and-swe-projects/back-text.svg" alt="Go back"></a>
+
+<script>
+(function () {
+  'use strict';
+  var DIR = 'svgs/rat/';
+  var PROJECTS = [
+    { name: 'look down',         img: 'lookdown.webp', href: 'look-down/', desc: 'a walk down a street of stolpersteine, the small brass stones set into the pavement for people murdered by the nazis. look down to read each one.' },
+    { name: 'berlin sauna',      img: 'sauna.webp',    href: 'berlin-sauna/', desc: 'walk through a berlin spa room by room. wipe the steam away with your hand to find the people i drew inside.' },
+    { name: 'paths from home',   img: 'paths.webp',    href: 'paths-from-home/', fr: 3, desc: 'the routes i walk from home to my favourite places in berlin, drawn out one line at a time.' },
+    { name: 'same plot of soil', img: 'soil.webp',     href: 'same-plot-of-soil/', fr: 2, desc: 'a charcoal drawing of a plant, with a poem that wraps around it line by line.' },
+    { name: 'snail climb',       img: 'snail.webp',    href: 'snail-climb/', desc: 'a co-op bouldering love story. two players help their snails up the wall, with a shared leaderboard.' },
+    { name: 'happy birthday robert', img: 'robby.webp', href: 'happy-birthday-robby/', desc: 'a birthday card i drew for robert. tap to blow out the candles and make a wish.' },
+    { name: 'for enya',          img: 'enya.webp',     href: 'for-enya/', desc: 'a walkman mixtape for my sister. press play and she bops her head to the music.' },
+    { name: 'hermex',            img: 'hermex.webp',   href: 'https://hermex-frontend.vercel.app/', desc: 'a tutor that watches youtube with you. it pauses at key moments to ask questions, and you can answer out loud.' },
+    { name: 'claude vision',     img: 'vision.webp',   href: null }   // link to come
+  ];
+
+  // the single-line frames from svgs/gallery-frames (1, 3, 5, 6, 24, 26), without their paintings
+  var FRAMES = [{"vb":[94.0,92.0],"d":"M2.186 2.495c.08 0 1.966 0 5.314-.1 4.086-.121 5.06-.559 7.5-.643 2.056-.07 5.779-.028 8.736-.019 5.036.016 7.365.026 8.216-.004 1.798-.064 3.147-.044 4.258.025 2.628.163 5.679.608 7.841.617 1.091.005 3.54-.135 7.023-.177 1.686-.02 3.229.075 5.402.03 1.019-.02 1.867-.134 6.65-.159s13.476.018 18.076.06c4.6.04 4.843.078 5.884.106 2.871.077 4.795.32 4.86.844.065.535.113 1.025.21 4.804.091 3.567.096 10.487.11 14.145.016 3.845-.026 4.304-.19 5.816-.376 3.476-.829 5.991-.84 6.458-.005.22-.032.406-.001 2.643.03 2.237.115 6.519.168 9.184.072 3.585.165 4.98.273 7.491.089 2.062.037 5.73.026 7.727s-.032 2.211-.044 4.15a978 978 0 0 0 0 7.862c.012 3.043.067 4.442.103 5.54.073 2.213.136 4.59.22 6.614.054 1.32.217 2.297.177 3.168-.037.802-1.505.535-6.116.56-1.896.01-3.125-.143-5.844-.175a441 441 0 0 0-7.653-.016c-2.43.023-4.259.137-6.792.194-1.121.025-1.903.171-3.926.23s-5.264.059-7.04.08c-1.777.022-1.993.065-5.91.127-3.916.063-11.528.143-15.549.177-4.021.033-4.222.016-4.888 0-.666-.017-1.79-.032-4.531-.05-2.74-.02-7.063-.04-9.504-.042-3.675-.002-4.886.157-6.975.328-1.134.092-3.049.028-4.033-.27-.984-.296-.984-.89-1-1.335-.083-2.167-.006-5.173.122-6.812.343-4.403.227-5.923.498-8.616.219-2.175.114-3.99.148-5.078.033-1.043.025-4.16-.017-8.186a819 819 0 0 0-.16-8.494c-.07-3.254-.478-5.08-.487-7.487-.007-1.95-.028-5.378-.047-8.796-.02-3.417-.04-6.72-.06-10.387s-.04-7.597-.069-9.72c-.03-2.323-.211-3.07-.381-4.807-.499-5.095-.119-5.932-.063-6.524.071-.23.229-.317.469-.362s.557-.045.883-.045"},{"vb":[95.0,91.0],"d":"M1.91 1.69h7.61c7.547 0 22.607 0 30.58.022 8.402.024 9.648.275 12.478.542 9.11.857 11.605.521 15.786.7 6.043.257 17.109.166 20.105-.095 1.019-.088 2.087-.181 2.901.204 2.567 1.213.871 5.74.985 8.535.168 4.124.337 7 .464 16.116.062 4.47-.278 6.41 0 8.594.218 1.714 0 5.07 0 10.14 0 4.103-.36 10.398-.622 15.685-.263 5.288-.304 8.758-.346 12.739-.041 3.98-.083 8.367-.779 10.626-.696 2.26-2.046 2.26-3.028 2.318-1.562.094-5.26.34-11.234.423-5.364.075-10.422.17-14.415.262-2.003.047-3.224.246-9.575.326-5.623.07-16.12.076-23.253.115s-10.582.08-14.54.121c-3.96.041-8.322.082-10.57-.294-2.247-.377-2.247-1.171-2.268-1.878-.136-4.674-.168-10.825-.057-15.514.097-4.136.037-11.845.058-16.787.02-4.941.06-6.883.102-15.082S2.375 16.912 1.69 2.18"},{"vb":[96.0,92.0],"d":"M2.146 2.45c0 1.96.043 6.18.145 8.125.084 1.602.129 4.459.154 7.632s0 6.58-.062 8.828c-.09 3.24-.363 4.892-.528 7.17-.308 4.253-.1 7.453-.046 8.505.105 2.058.222 2.916.323 3.962.03.295.103.609.117 3.503a671 671 0 0 1-.106 12.978c-.083 4.622-.212 8.239-.268 10.233-.076 2.734.16 4.053.484 9.592.237 4.05.367 6.351.996 6.46 1.697.294 2.949.275 5.345.41 2.295.13 4.528-.028 6.118-.227 1.308-.165 2.245-.298 4.465-.345 1.87-.04 5.247-.141 7.242-.155s2.507.055 4.944.09c2.438.036 6.787.036 9.14.011 3.16-.033 5.352-.411 7.62-.53 2.938-.153 5.934.15 7.832.467 2.452.41 5.07.305 8.088-.05 1.058-.124 1.787-.153 3.907-.207 1.859-.048 5.308-.075 7.295-.12 4.186-.094 8.452-.182 10.025-.09.463.027 2.803.09 6.04-.036 1.129-.044 1.176-.45 1.205-.905.12-1.907.243-2.845.364-7.083.097-3.431.02-9.997.008-13.738-.014-4.46-.08-5.48-.131-6.014-.045-.475-.113-1.218-.074-6.301.034-4.563.115-13.153.204-21.202s.187-15.299.248-19.18c.062-3.88.084-4.172.105-5.54.059-3.8-.185-6.36-.67-6.457-.464-.092-.976-.14-1.553-.19-.62-.054-4.633-.112-10.557-.076-2.236.014-2.909.11-4.858.147-1.948.038-5.154.038-7.345.06-3.271.035-4.608.165-5.06.252-.447.086-2.097.109-5.913.135-5.74.038-9.39.026-10.107.04-3.429.063-6.087-.865-8.924-.898-2.624-.031-7.656-.012-10.473.013-4.144.036-5.492.34-6.562.49-2.193.306-5.892.562-8.058.646-3.1.12-5.813.225-10.206.184-.843-.008-.82-.326-.696-.46.698-.757 3.704-.167 5.974-.086 1.253.045 5.277.105 8.211.23 3.539.152 4.39-.213 6.366-.376 4.444-.367 6.057-.231 7.469-.354.535-.02 1.114-.039 2.076-.075.643-.019 1.6-.037 2.587-.056"},{"vb":[96.0,92.0],"d":"M2.004 1.984c.466 0 2.034.18 3.781.46 2.273.362 4.067-.185 8.151-.366 2.52-.112 7.099-.061 9.612-.106 2.826-.05 3.842-.054 5.806.155a25 25 0 0 0 7.023-.279c.7-.131 1.119-.105 2.927-.14 1.604-.032 4.606-.013 6.968-.003 3.995.017 6.404.152 7.78.307 1.188.133 2.636.092 6.232.184 2.716.07 7.245.117 10.128.172 3.983.077 5.9.25 8.303.408 4.03.265 7.071-.028 8.006-.192 1.47-.258 3.095-.834 4.21-.87.46-.016.847.239 1.179.421.172.095.178.41.226 3.532.049 3.123.095 9.099.107 12.294s-.011 3.429.04 5.585c.051 2.155.178 6.226.294 8.81s.217 3.56.314 5.532.186 4.908.257 9.763.121 11.537.123 15.113c.001 3.844-.323 4.965-.738 6.79-.464 2.04-.49 3.592-.533 5.76-.098 4.855-.179 8.308-.116 9.15.19 2.562.12 3.196-.089 3.63-.593 1.236-5.474.631-8.369.526-1.632-.06-3.724-.122-5.478-.24-1.024-.067-2.828-.019-4.356-.028s-2.728-.028-5.537-.046c-2.81-.019-7.194-.037-10.5-.036s-5.403.023-7.849.012c-5.178-.023-8.485-.036-9.332.059-1.108.124-2.222.162-3.73.29-2.554.216-4.993.183-6.257.347-2.085.271-4.537.28-6.759.248-5.783-.085-6.603.01-7.827.064-.475.022-4.092.06-9.432.088-2.23.012-2.766.182-3.315.244-.33.038-.77.043-.995-1.424-1.168-7.59-.032-8.5-.137-9.577-.055-.566-.277-1.33-.386-2.755-.172-2.255.167-4.908.487-7.07.202-1.36.174-2.892.211-7.163.028-3.237.04-8.647.03-11.537-.014-4.063.043-6.695.332-8.59.07-.453.07-.912.089-3.728s.036-7.98.036-11.097c-.001-3.117-.021-4.032-.093-6.37-.072-2.34-.195-6.074-.241-8.107-.094-4.114-.141-7.796-.28-8.764-.017-.294-.034-.63.042-.85.075-.22.243-.313.61-.093"},{"vb":[95.0,91.0],"d":"M1.91 1.69h7.612c7.547 0 22.607 0 30.58.022 8.402.024 9.648.275 12.478.542 9.11.857 11.604.521 15.785.7 6.044.257 17.109.166 20.106-.095 1.018-.088 2.086-.181 2.9.204 2.568 1.213.872 5.74.986 8.535.168 4.124.336 7 .463 16.116.063 4.47-.278 6.41 0 8.594.219 1.714 0 5.07 0 10.14 0 4.103-.359 10.398-.621 15.685-.263 5.288-.304 8.758-.346 12.739-.042 3.98-.083 8.367-.78 10.626-.696 2.26-2.046 2.26-3.028 2.318-1.562.094-5.26.34-11.233.423-5.364.075-10.422.17-14.415.262-2.003.047-3.225.246-9.576.326-5.623.07-16.12.076-23.253.115s-10.582.08-14.54.121c-3.959.041-8.322.082-10.57-.294-2.247-.377-2.247-1.171-2.267-1.878-.136-4.674-.168-10.825-.058-15.514.098-4.136.038-11.845.058-16.787s.061-6.883.102-15.082c.042-8.199.082-22.596-.603-37.328"},{"vb":[96.0,92.0],"d":"M2.146 2.45c0 1.96.044 6.18.145 8.125.084 1.602.13 4.459.154 7.632.025 3.174 0 6.58-.061 8.828-.09 3.24-.364 4.892-.529 7.17-.308 4.253-.1 7.453-.046 8.505.106 2.058.223 2.916.324 3.962.029.295.103.609.116 3.503a671 671 0 0 1-.105 12.978c-.083 4.622-.213 8.239-.268 10.233-.077 2.734.16 4.053.483 9.592.237 4.05.367 6.351.997 6.46 1.697.294 2.948.275 5.345.41 2.294.13 4.527-.028 6.118-.227 1.308-.165 2.245-.298 4.464-.345 1.87-.04 5.247-.141 7.243-.155 1.995-.014 2.506.055 4.944.09 2.438.036 6.787.036 9.139.011 3.16-.033 5.353-.411 7.621-.53 2.938-.153 5.934.15 7.832.467 2.451.41 5.07.305 8.088-.05 1.058-.124 1.786-.153 3.907-.207 1.858-.048 5.307-.075 7.295-.12 4.185-.094 8.452-.182 10.024-.09.464.027 2.803.09 6.041-.036 1.128-.044 1.175-.45 1.204-.905.12-1.907.244-2.845.364-7.083.098-3.431.02-9.997.009-13.738-.014-4.46-.081-5.48-.132-6.014-.045-.475-.112-1.218-.074-6.301.035-4.563.115-13.153.204-21.202s.187-15.299.249-19.18c.061-3.88.083-4.172.104-5.54.06-3.8-.184-6.36-.67-6.457-.464-.092-.975-.14-1.553-.19-.62-.054-4.633-.112-10.556-.076-2.237.014-2.909.11-4.858.147-1.949.038-5.154.038-7.345.06-3.272.035-4.608.165-5.06.252-.448.086-2.098.109-5.913.135-5.741.038-9.39.026-10.107.04-3.43.063-6.088-.865-8.924-.898-2.625-.031-7.657-.012-10.473.013-4.144.036-5.493.34-6.562.49-2.194.306-5.893.562-8.059.646-3.1.12-5.812.225-10.206.184-.843-.008-.819-.326-.696-.46.699-.757 3.704-.167 5.974-.086 1.253.045 5.278.105 8.212.23 3.538.152 4.39-.213 6.366-.376 4.443-.367 6.057-.231 7.468-.354.535-.02 1.114-.039 2.077-.075.643-.019 1.6-.037 2.587-.056"}];
+
+  var stage = document.getElementById('stage');
+  var wheel = document.getElementById('wheel');
+  var caption = document.getElementById('caption');
+
+  // ── the spots: one big one over the wheel, the rest in a grid ─────────
+  /* The spots make one loop, like a conveyor: the big spot, then the top row
+     running away from it, the next row back, and so on, snaking down; from
+     the end of the bottom row it runs up the right side past the wheel and
+     back into the big spot. Every frame only ever slides to the spot next
+     to it. */
+  var COLS = 3, ROWS = 3;
+  var slots = [];
+  function layout() {
+    var W = innerWidth, H = innerHeight, phone = W < 700;
+    var cols = phone ? 2 : COLS, rows = phone ? 5 : ROWS;
+    var right = phone ? 0 : W * 0.3;
+    var gx = W * (phone ? .05 : .022), gy = H * (phone ? .025 : .045);
+    var x0 = W * (phone ? .05 : .045), y0 = H * (phone ? .2 : .08);
+    var areaW = W - right - x0 - W * (phone ? .05 : .02), areaH = H - y0 - H * (phone ? .03 : .08);
+    var cw = Math.min((areaW - gx * (cols - 1)) / cols, ((areaH - gy * (rows - 1)) / rows) * 1.6), ch = cw / 1.6;
+    var used = cw * cols + gx * (cols - 1), ox = x0 + (areaW - used) / 2;
+    var bw = phone ? W * .5 : cw, bh = bw / 1.6;
+    var bx = phone ? W * .06 : W - right / 2 - bw / 2, by = phone ? H * .03 : y0;
+    slots = [{ x: bx, y: by, w: bw, h: bh, big: true }];
+    for (var r = 0; r < rows; r++) {
+      for (var j = 0; j < cols; j++) {
+        // top row runs from the right (next to the big spot) to the left, then back
+        var c = (r % 2 === 0) ? cols - 1 - j : j;
+        slots.push({ x: ox + c * (cw + gx), y: y0 + r * (ch + gy), w: cw, h: ch });
+      }
+    }
+    var ww = phone ? W * .32 : Math.min(right * .7, H * .42);
+    var capH = phone ? 0 : H * .15;
+    caption.style.left = bx + 'px'; caption.style.top = (by + bh + H * .025) + 'px'; caption.style.width = bw + 'px';
+    caption.style.display = phone ? 'none' : '';
+    var wx = phone ? W * .62 : W - right / 2 - ww / 2, wy = phone ? H * .02 : by + bh + capH + H * .05;
+    wheel.style.left = wx + 'px'; wheel.style.top = wy + 'px'; wheel.style.width = ww + 'px';
+  }
+  layout();
+
+  // ── the frames: the projects, then empty ones to fill every spot ──────
+  var cards = [];
+  (function build() {
+    for (var i = 0; i < slots.length; i++) {
+      var p = PROJECTS[i] || null;
+      var a = document.createElement(p && p.href ? 'a' : 'div');
+      a.className = p ? (p.href ? 'card' : 'card nolink') : 'card blank';
+      if (p && p.href) {
+        a.href = p.href; a.title = p.name; a.setAttribute('aria-label', p.name);
+        if (/^https?:/.test(p.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+      } else if (p) { a.title = p.name; } else a.setAttribute('aria-hidden', 'true');
+      var f = FRAMES[p && p.fr != null ? p.fr : i % FRAMES.length], flip = Math.floor(i / FRAMES.length) % 2 === 1;
+      a.innerHTML = '<div class="inner"><div class="pic"' + (p ? ' style="background-image:url(' + DIR + 'dh/' + p.img + ')"' : '') + '></div>' +
+        '<svg viewBox="0 0 ' + f.vb[0] + ' ' + f.vb[1] + '" preserveAspectRatio="none"' + (flip ? ' style="transform:scale(-1,1)"' : '') + '><path d="' + f.d + '"/></svg></div>';
+      stage.appendChild(a);
+      cards.push({ el: a, inner: a.firstChild, w: -1 });
+    }
+  })();
+
+  // pos is a smooth number of spots the frames have moved along
+  var pos = 0, target = 0;
+  function place() {
+    var n = cards.length;
+    cards.forEach(function (c, i) {
+      var t = ((i - pos) % n + n) % n, a = Math.floor(t), f = t - a;
+      var A = slots[a], B = slots[(a + 1) % n];
+      var e = f * f * (3 - 2 * f);                       // ease in and out of each spot
+      var x = A.x + (B.x - A.x) * e, y = A.y + (B.y - A.y) * e, w = A.w + (B.w - A.w) * e;
+      c.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      if (Math.abs(w - c.w) > .1) { c.w = w; c.el.style.width = w + 'px'; c.el.style.height = (w / 1.6) + 'px'; }
+      c.el.style.zIndex = (a === 0 || a === n - 1) ? 3 : 1;   // the one going round rides over the rest
+      c.t = t;
+    });
+  }
+  place();
+  addEventListener('resize', function () { layout(); cards.forEach(function (c) { c.w = -1; }); place(); });
+
+  // ── input: scrolling turns the wheel, and the wheel moves the frames ──
+  var lastInput = 0;
+  function nudge(v) { target += v; lastInput = performance.now(); }
+  addEventListener('wheel', function (e) { e.preventDefault(); nudge(e.deltaY * (e.deltaMode ? 30 : 1) / 520); }, { passive: false });
+  var ty = null;
+  stage.addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener('touchmove', function (e) { var y = e.touches[0].clientY; if (ty != null) nudge((ty - y) / 160); ty = y; }, { passive: true });
+  addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); nudge(1); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); nudge(-1); }
+  });
+  wheel.addEventListener('click', function () { nudge(1); });
+
+  // ── the wheel ─────────────────────────────────────────────────────────
+  var spin = document.getElementById('spin'), rat = document.getElementById('rat');
+  var ratbox = document.getElementById('ratbox');
+  var last = performance.now(), legs = 0, frame = 0, facing = 1, lean = 0, capFor = -2;
+  var TURN = 120;   // degrees of wheel for each spot the frames move
+
+  (function tick(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    // once you stop, settle on the nearest spot so every frame comes to rest in place
+    if (now - lastInput > 180) target += (Math.round(target) - target) * Math.min(1, dt * 5);
+    var before = pos;
+    pos += (target - pos) * (1 - Math.exp(-dt * 7));
+    if (Math.abs(target - pos) < 1e-4) pos = target;
+    var v = (pos - before) / Math.max(dt, 1e-3);          // spots per second
+
+    if (pos !== before) place();
+    spin.setAttribute('transform', 'rotate(' + (pos * TURN).toFixed(2) + ' 106 105.5)');
+
+    var dir = v > .02 ? 1 : v < -.02 ? -1 : facing;
+    if (dir !== facing) { facing = dir; ratbox.setAttribute('transform', facing < 0 ? 'translate(212 0) scale(-1 1)' : ''); }
+    legs += Math.abs(pos - before) * TURN;
+    if (legs >= 22) { legs = 0; frame ^= 1; rat.setAttribute('href', DIR + (frame ? 'rat-walk-2.svg' : 'rat-walk-1.svg')); }
+
+    // the frame on the big spot leans a little with the run
+    lean += (Math.max(-1, Math.min(1, v / 3)) * -4 - lean) * Math.min(1, dt * 6);
+    cards.forEach(function (c) {
+      var on = c.t < 0.5 || c.t > cards.length - 0.5;
+      var want = on && Math.abs(lean) > .01 ? 'rotate(' + lean.toFixed(2) + 'deg)' : '';
+      if (c.inner.style.transform !== want) c.inner.style.transform = want;
+    });
+
+    // the caption names whatever sits in the featured spot, once things settle
+    var settled = Math.abs(target - pos) < .02, fi = -1;
+    cards.forEach(function (c, i) { if (c.t < 0.5 || c.t > cards.length - 0.5) fi = i; });
+    if (fi !== capFor && caption.classList.contains('off')) {
+      capFor = fi;
+      var pr = PROJECTS[fi];
+      caption.querySelector('.nm').textContent = pr ? pr.name : '';
+      caption.querySelector('.ds').textContent = pr && pr.desc ? pr.desc : '';
+    }
+    caption.classList.toggle('off', !(settled && fi === capFor && PROJECTS[fi]));
+
+    requestAnimationFrame(tick);
+  })(last);
+})();
+</script>
+</body>
+</html>
