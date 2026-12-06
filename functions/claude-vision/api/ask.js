@@ -29,7 +29,7 @@ export async function onRequestPost(context) {
     return await handle(context);
   } catch (err) {
     console.error('claude-vision ask failed', err);
-    return json({ error: `Server error: ${err?.message ?? err}` }, 500);
+    return json({ error: 'Something went wrong on the server' }, 500);
   }
 }
 
@@ -56,13 +56,18 @@ async function handle(context) {
   // Daily limits, counted before asking so a burst can't slip past them.
   const day = new Date().toISOString().slice(0, 10);
   const visitor = await hash(request.headers.get('CF-Connecting-IP') ?? 'unknown');
-  const mine = await bump(`visitor/${visitor}/${day}`, PER_VISITOR_PER_DAY, waitUntil);
-  if (!mine.ok) return json({ error: 'That’s all the questions for today from here. Come back tomorrow.' }, 429);
-  const site = await bump(`site/${day}`, SITE_PER_DAY, waitUntil);
-  if (!site.ok) return json({ error: 'The site has used up today’s questions. Come back tomorrow.' }, 429);
-  const left = { 'X-Questions-Left': String(PER_VISITOR_PER_DAY - mine.count) };
+  const mine = await counter(`visitor/${visitor}/${day}`);
+  if (mine.count >= PER_VISITOR_PER_DAY) return json({ error: 'That’s all the questions for today from here. Come back tomorrow.' }, 429);
+  const site = await counter(`site/${day}`);
+  if (site.count >= SITE_PER_DAY) return json({ error: 'The site has used up today’s questions. Come back tomorrow.' }, 429);
+  // Only questions Claude actually takes count against the limits.
+  const count = () => {
+    waitUntil(mine.save(mine.count + 1));
+    waitUntil(site.save(site.count + 1));
+    return { 'X-Questions-Left': String(PER_VISITOR_PER_DAY - mine.count - 1) };
+  };
 
-  if (!env.ANTHROPIC_API_KEY) return stream(mockAnswer(), left);
+  if (!env.ANTHROPIC_API_KEY) return stream(mockAnswer(), count());
 
   const text = `${prompt.trim()}\n\nImage 1 is my whole screen (${gaze.width}×${gaze.height} px). I'm looking at roughly `
     + `(${gaze.x}, ${gaze.y}) in it — webcam eye tracking, so it can be off by a few centimetres. `
@@ -90,17 +95,22 @@ async function handle(context) {
       }),
     });
   } catch {
-    return json({ error: 'Can’t reach Claude right now' }, 502);
+    return json({ error: 'Can’t reach Claude right now' }, 500);
   }
-  if (!upstream.ok) return json({ error: describeStatus(upstream.status) }, 502);
-  return stream(relay(upstream.body), left);
+  // Not 502/503/504: Cloudflare replaces those with its own page and the message is lost.
+  if (!upstream.ok) {
+    const detail = await upstream.json().then((b) => b?.error?.message).catch(() => null);
+    console.error('claude-vision upstream', upstream.status, detail);
+    return json({ error: describeStatus(upstream.status, detail) }, 500);
+  }
+  return stream(relay(upstream.body), count());
 }
 
-function describeStatus(status) {
+function describeStatus(status, detail) {
   if (status === 401 || status === 403) return 'The site’s API key isn’t working';
   if (status === 429) return 'Claude is busy, try again in a moment';
   if (status === 529 || status >= 500) return 'Claude is overloaded, try again in a moment';
-  return `Claude said ${status}`;
+  return `Claude said ${status}${detail ? `: ${detail}` : ''}`;
 }
 
 // Reads Claude's server-sent events and passes on just the answer text.
@@ -153,18 +163,16 @@ function stream(messages, headers) {
 
 // Visitors are counted by a hash of their IP address; the address itself isn't kept.
 async function hash(text) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`claude-vision:${text}`));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`claude-vision:v2:${text}`));
   return [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 // A counter kept in Cloudflare's cache for a day. Best effort: it is per data centre and two requests
 // landing at the same instant can both read the same count.
-async function bump(key, limit, waitUntil) {
+async function counter(key) {
   const cache = caches.default;
   const url = `https://claude-vision.counters/${key}`;
   const hit = await cache.match(url);
-  const count = (hit ? Number(await hit.text()) || 0 : 0) + 1;
-  if (count > limit) return { ok: false, count };
-  waitUntil(cache.put(url, new Response(String(count), { headers: { 'Cache-Control': 'max-age=86400' } })));
-  return { ok: true, count };
+  const count = hit ? Number(await hit.text()) || 0 : 0;
+  return { count, save: (n) => cache.put(url, new Response(String(n), { headers: { 'Cache-Control': 'max-age=86400' } })) };
 }
