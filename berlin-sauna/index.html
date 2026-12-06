@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Berlin Sauna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #140c07; }
+  body {
+    font-family: "Barlow Semi Condensed", "DIN Alternate", "Arial Narrow", sans-serif;
+    touch-action: none; -webkit-user-select: none; user-select: none;
+    cursor: none;
+  }
+  .layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  #far { width: 5200px; height: 1000px; overflow: hidden; }
+  #world, #worldTop { width: 7300px; height: 1000px; }
+  #fg { width: 10000px; height: 1000px; pointer-events: none; }
+  #worldTop { pointer-events: none; }
+  .layer > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .a { position: absolute; overflow: visible; will-change: transform, opacity; }
+
+  .fig { position: absolute; pointer-events: none; transform-origin: 50% 100%; }
+  #scene { position: fixed; inset: 0; overflow: hidden; }
+  #shower { position: fixed; inset: 0; z-index: 36; pointer-events: none; opacity: 0; transition: opacity .2s; overflow: hidden;
+    background: radial-gradient(ellipse 70% 70% at 50% 0%, rgba(255,240,222,.6), rgba(220,212,200,.55)); }
+  #shower.cold { background: radial-gradient(ellipse 70% 70% at 50% 0%, rgba(220,238,255,.65), rgba(150,190,225,.55)); }
+  #shower.on { opacity: 1; transition: opacity .35s; }
+  #shower .streaks { position: absolute; left: 22%; right: 22%; top: -300px; bottom: 0; animation: fall .32s linear infinite; }
+  #shower .s2 { left: 8%; right: 8%; opacity: .45; animation-duration: .5s; background-size: 180px 300px; }
+  @keyframes fall { from { transform: translateY(0); } to { transform: translateY(300px); } }
+  #shower .head { position: absolute; left: 50%; top: -16px; width: min(380px, 50vw); transform: translateX(-50%); }
+  #shower .drop { position: absolute; border-radius: 50% 50% 46% 46%; animation: slide linear infinite;
+    background: radial-gradient(circle at 38% 34%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,.12) 30%, rgba(80,100,120,.22) 66%, rgba(255,255,255,.55) 75%, transparent 79%); }
+  @keyframes slide { from { transform: translateY(0); } to { transform: translateY(45vh); } }
+  #lids i { position: fixed; left: 0; right: 0; height: 64vh; z-index: 41; pointer-events: none; will-change: transform;
+    transition: transform 1.7s cubic-bezier(.45,0,.25,1); }
+  #lids i:first-child { top: 0; background: linear-gradient(#0d0805 72%, rgba(13,8,5,0)); transform: translateY(-101%); }
+  #lids i:last-child { bottom: 0; background: linear-gradient(rgba(13,8,5,0), #0d0805 28%); transform: translateY(101%); }
+  #lids.shut i { transform: translateY(0); }
+  #veil { position: fixed; inset: 0; background: #0d0805; z-index: 43; opacity: 0; pointer-events: none; transition: opacity .55s ease; }
+  #veil.on { opacity: 1; }
+  body.busy .walk, body.busy #exitBtn { opacity: .12 !important; pointer-events: none !important; }
+  .fig img {
+    width: 100%; height: 100%; display: block;
+    transform-origin: 50% 100%; will-change: transform;
+
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1, 1) rotate(0deg); }
+    50% { transform: scale(1.006, 1.013) rotate(var(--sway, 0deg)); }
+  }
+  #worldTop .fig { opacity: 0; transition: opacity 5s ease; }
+  #worldTop .fig.look { opacity: 1; }
+
+  #snow {
+    position: absolute; left: 0; top: -200px; width: 5200px; height: 1200px; will-change: transform;
+    background-image:
+      radial-gradient(1.6px 1.6px at 20px 30px, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 80px 120px, #fff, transparent),
+      radial-gradient(2px 2px at 140px 70px, rgba(255,255,255,.9), transparent),
+      radial-gradient(1.4px 1.4px at 190px 160px, #fff, transparent),
+      radial-gradient(1px 1px at 50px 180px, #fff, transparent);
+    background-size: 220px 200px;
+    animation: snow 9s linear infinite; opacity: .8;
+  }
+  @keyframes snow { from { transform: translate(0, 0); } to { transform: translate(40px, 200px); } }
+  .drops { animation: drip .5s linear infinite; }
+  @keyframes drip { from { transform: translateY(-50px); } to { transform: translateY(0); } }
+  .twinkle { animation: tw 2.6s ease-in-out infinite alternate; }
+  @keyframes tw { from { opacity: .2; } to { opacity: 1; } }
+  .ripple { animation: rip 6s ease-in-out infinite alternate; }
+  @keyframes rip { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+  .ember { animation: ember 2.6s ease-in-out infinite alternate; }
+  @keyframes ember { from { opacity: 1; } to { opacity: .5; } }
+  .puff { animation: puff 4s ease-out infinite; }
+  @keyframes puff { 0% { opacity: 0; transform: translateY(0) scale(.6); } 30% { opacity: .55; } 100% { opacity: 0; transform: translateY(-140px) scale(1.7); } }
+  .pulse { animation: pulse 1.6s ease-in-out infinite; transform-origin: center; }
+  @keyframes pulse { 0%, 100% { opacity: .55; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.12); } }
+  .hidden { opacity: 0 !important; pointer-events: none; }
+  .spot { transition: opacity .25s, transform .18s ease-out; transform-origin: 50% 50%; }
+  .spot.hot { transform: scale(1.3); }
+  .spot.hot .dot { fill: #e8792f; fill-opacity: .9; }
+  #tag { position: fixed; left: 0; top: 0; z-index: 42; pointer-events: none; background: #e8792f; color: #1d1d1b;
+    border: 2.5px solid #1d1d1b; box-shadow: 3px 3px 0 #1d1d1b; padding: 6px 11px 5px; font-weight: 700; font-size: 17px;
+    white-space: nowrap; opacity: 0; transition: opacity .12s; }
+  #tag.on { opacity: 1; }
+
+  #fog { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 55%, rgba(10,5,2,.55) 100%);
+  }
+  #wet { transition: opacity .5s; }
+  #hands { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; overflow: visible; }
+
+  #room-name {
+    position: fixed; left: 0; right: 0; top: 4vh; text-align: center; pointer-events: none;
+    font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 500;
+    font-size: clamp(24px, 3.2vw, 40px); color: rgba(255,248,236,.92);
+    text-shadow: 0 2px 24px rgba(40,20,5,.6);
+    opacity: 0; transition: opacity 1.2s ease;
+  }
+  #room-name small { display: block; font-family: "Barlow Semi Condensed", sans-serif; font-style: normal;
+    font-size: 13px; letter-spacing: .3em; text-transform: uppercase; margin-top: 6px; opacity: .8; }
+  #hint {
+    position: fixed; left: 50%; top: 16vh; transform: translateX(-50%);
+    background: #f6f3ec; color: #1d1d1b; border: 3px solid #1d1d1b; border-radius: 0; box-shadow: 5px 5px 0 #1d1d1b;
+    padding: 12px 20px 11px; font-weight: 700; font-size: clamp(17px, 1.6vw, 22px); line-height: 1.2;
+    text-align: center; max-width: min(560px, 86vw); width: max-content;
+    pointer-events: none; opacity: 0; transition: opacity .45s; z-index: 44;
+  }
+  #hint small { display: block; font-weight: 500; font-size: .74em; color: #4a4a48; margin-top: 4px; }
+  .walk {
+    position: fixed; bottom: 3vh; width: 54px; height: 54px; border-radius: 50%;
+    border: 1.5px solid rgba(255,248,236,.55); background: rgba(30,18,10,.3);
+    color: rgba(255,248,236,.9); font-size: 26px; line-height: 1; cursor: pointer;
+    display: grid; place-items: center; z-index: 45; opacity: 0; transition: opacity 1s, background .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .walk:hover { background: rgba(30,18,10,.55); }
+  #left { left: 3vw; } #right { right: 3vw; }
+  @media (hover: hover) and (pointer: fine) { .walk { display: none !important; } }   /* mouse: scroll or arrow keys; touch keeps the buttons */
+  body.in .walk { opacity: 1; }
+  body.in .walk[disabled] { opacity: .15; }
+  #exitBtn {
+    position: fixed; left: 18px; top: 16px; z-index: 45; cursor: pointer;
+    background: #127a44; color: #fff; border: 2px solid #fff; border-radius: 6px;
+    font: 700 14px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+    padding: 8px 12px 8px 10px; display: flex; gap: 8px; align-items: center;
+    box-shadow: 0 0 0 2px #127a44, 0 4px 14px rgba(0,0,0,.35);
+    opacity: 0; pointer-events: none; transition: opacity 1s;
+  }
+  #exitBtn svg { width: 18px; height: 18px; }
+  body.in #exitBtn { opacity: .92; pointer-events: auto; }
+
+  #skip {
+    position: fixed; right: 18px; top: 16px; z-index: 46; cursor: pointer;
+    background: rgba(246,243,236,.82); color: #1d1d1b; border: 2px solid #1d1d1b; border-radius: 0; box-shadow: 3px 3px 0 #1d1d1b;
+    font: 700 14px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+    padding: 8px 12px; opacity: 0; pointer-events: none; transition: opacity .8s, background .2s, transform .15s;
+  }
+  #skip.on { opacity: .8; pointer-events: auto; }
+  #skip:hover { opacity: 1; background: #f6f3ec; }
+  #skip:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1d1d1b; }
+  #skip small { font-weight: 600; opacity: .5; margin-left: 6px; letter-spacing: .04em; text-transform: none; }
+
+  /* ---------- the entrance: a sliding door ---------- */
+  #door {
+    position: fixed; inset: 0; z-index: 30; cursor: grab;
+    display: grid; place-items: center;
+    box-shadow: 30px 0 60px rgba(0,0,0,.6);
+    will-change: transform;
+    --winW: min(300px, 70vw);
+  }
+  #door::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(255,210,150,.18), transparent 60%),
+      repeating-linear-gradient(90deg, #8a5a33 0 3px, #9b6a3e 3px 120px, #2e1a0b 120px 126px);
+    -webkit-mask: linear-gradient(#000 0 0) no-repeat 0 0 / 100% 100%, linear-gradient(#000 0 0) no-repeat center calc(10vh + 6px) / calc(var(--winW) - 12px) calc(20vh - 12px);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  #door.anim { transition: transform 1.1s cubic-bezier(.3,.7,.2,1); }
+  #door::before { transition: background-color .5s; }
+  #door.fogged::before { background-color: rgba(238,232,224,.97); }
+  #door::before {
+    content: ""; position: absolute; left: 50%; top: 10vh; width: var(--winW); height: 20vh;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    background:
+      linear-gradient(118deg, transparent 0 30%, rgba(255,255,255,.2) 30% 35%, transparent 35% 43%, rgba(255,255,255,.1) 43% 46%, transparent 46%),
+      rgba(220,235,240,.08);
+    border: 10px solid #6a4022; border-radius: 4px;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.3), inset 0 6px 18px rgba(0,0,0,.3);
+  }
+  #handle {
+    position: absolute; right: 7vw; top: 42vh; width: 30px; height: 170px; border-radius: 15px; pointer-events: none;
+    background: linear-gradient(90deg, #3e2410, #a8733f 45%, #6b4322);
+    box-shadow: inset 0 0 0 3px rgba(0,0,0,.25), 4px 6px 12px rgba(0,0,0,.45);
+  }
+  #handle::after { content: ""; position: absolute; left: 8px; right: 8px; top: 14px; bottom: 14px; border-radius: 8px; background: rgba(0,0,0,.35); }
+  .sign {
+    position: relative; width: min(340px, 76vw);
+    background: #f6f3ec; border-radius: 12px; padding: 22px 24px 18px;
+    text-align: center; color: #1d1d1b;
+    box-shadow: 0 0 0 6px #f6f3ec, 0 0 0 9px #1d1d1b, 0 18px 40px rgba(0,0,0,.5);
+    margin-top: 16vh; pointer-events: none;
+  }
+  .sign .screw { position: absolute; width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ddd, #888); box-shadow: inset 0 0 0 1px #666; }
+  .sign .screw::after { content: ""; position: absolute; left: 1px; right: 1px; top: 4px; height: 1.5px; background: #555; transform: rotate(35deg); }
+  .sign svg { width: 78px; height: 78px; display: block; margin: 0 auto 12px; }
+  .sign h1 { font-size: 28px; font-weight: 700; line-height: 1.05; }
+  .sign h2 { font-size: 18px; font-weight: 500; line-height: 1.15; margin-top: 4px; color: #444; }
+  .sign .rule { height: 3px; background: #1d1d1b; margin: 13px 0 10px; }
+  .sign p { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #555; }
+  #slideHint {
+    position: absolute; left: 50%; top: 20vh; transform: translate(-50%, -50%); z-index: 2;
+    background: #f6f3ec; color: #1d1d1b; border: 3px solid #1d1d1b; box-shadow: 5px 5px 0 #1d1d1b;
+    padding: 9px 18px; font-weight: 700; font-size: 18px; pointer-events: none; white-space: nowrap;
+  }
+
+
+</style>
+</head>
+<body>
+
+<div id="scene"><div id="far" class="layer"><svg id="farSvg" width="5200" height="1000"></svg><div id="snow"></div></div>
+<div id="world" class="layer">
+  <svg id="backSvg" width="7300" height="1000"></svg>
+  <div id="anims"></div>
+  <div id="figs"></div>
+  <svg id="frontSvg" width="7300" height="1000"></svg>
+  <div id="frontAnims"></div>
+</div>
+<canvas id="fog"></canvas>
+<div id="worldTop" class="layer"></div>
+<div id="fg" class="layer"><svg id="fgSvg" width="10000" height="1000"></svg></div>
+<div id="vignette"></div></div>
+
+<div id="room-name"></div>
+<div id="hint"></div>
+<div id="tag"></div>
+<button class="walk" id="left" aria-label="walk back">‹</button>
+<button class="walk" id="right" aria-label="walk on">›</button>
+<button id="skip" aria-label="Skip the intro">Skip intro ›<small>Esc</small></button>
+<button id="exitBtn" aria-label="Ausgang, exit">
+  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3 L5 10 L12 17" fill="none" stroke="#fff" stroke-width="3"/></svg>Ausgang
+</button>
+
+<div id="doorTrack"></div>
+<div id="door">
+  <div class="sign">
+    <span class="screw" style="left:12px;top:12px"></span>
+    <span class="screw" style="right:12px;top:12px"></span>
+    <span class="screw" style="left:12px;bottom:12px"></span>
+    <span class="screw" style="right:12px;bottom:12px"></span>
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <rect x="40" y="22" width="40" height="72" rx="6" fill="none" stroke="#1d1d1b" stroke-width="6"/>
+      <circle cx="60" cy="84" r="4" fill="#1d1d1b"/>
+      <circle cx="60" cy="48" r="9" fill="none" stroke="#1d1d1b" stroke-width="5"/>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="#c4261a" stroke-width="9"/>
+      <line x1="24" y1="96" x2="96" y2="24" stroke="#c4261a" stroke-width="9"/>
+    </svg>
+    <h1 lang="de">Bitte keine Handys</h1>
+    <h2 lang="de">Keine Fotos, keine Videos</h2>
+    <div class="rule"></div>
+    <p>Saunabereich · textilfrei</p>
+  </div>
+  <div id="slideHint">Click or drag to go in</div>
+  <div id="handle" aria-hidden="true"></div>
+</div>
+
+<div id="shower"><div class="streaks"></div><div class="streaks s2"></div>
+  <svg class="head" viewBox="0 0 300 130"><rect x="141" y="0" width="18" height="56" fill="#bfc3c7"/><ellipse cx="150" cy="74" rx="122" ry="34" fill="#d3d7db" stroke="#7d8287" stroke-width="3"/><ellipse cx="150" cy="86" rx="104" ry="18" fill="#9aa0a6"/></svg></div>
+<div id="lids"><i></i><i></i></div>
+<div id="veil"></div>
+<svg id="hands" aria-hidden="true">
+  <defs>
+    <filter id="rough" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4"/>
+    </filter>
+    <radialGradient id="phoneGlow"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".8"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
+    <pattern id="terry" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#f3efe6"/><circle cx="2" cy="2" r="1.2" fill="#e3dccf"/><circle cx="6" cy="6" r="1.2" fill="#e8e2d6"/>
+    </pattern>
+  </defs>
+  <g id="legs"></g>
+  <g id="wet"></g>
+  <g id="robeFront"></g>
+  <g id="armL"></g>
+  <g id="armR"></g>
+  <g id="props"></g>
+</svg>
+
+<script>
+/* =====================================================================
+   A spa you walk through, left → right.
+   Ausgang/Eingang → Umkleide → Finnische Sauna → Erlebnisdusche → Dampfbad → Schwimmhalle → Ruheraum
+   ===================================================================== */
+const WW = 7300, WH = 1000, FLOOR = 860;
+const CAM_MIN = -330;
+
+// Ordered by gaze along the walk: turned away first, looking straight back last.
+const FIGS = [
+  { k: "7981", rank: 1, x: 1760, base: 912, h: 670, sway: ".3deg" },              // sauna floor, back turned
+  { k: "7978", rank: 2, x: 1310, base: 656, h: 520 },                             // middle bench, kneeling, face hidden
+  { k: "7974", rank: 3, x: 3080, base: 656, h: 380 },                             // steam room, profile, looking off
+  { k: "7975", rank: 4, x: 3560, base: 868, h: 620, front: 1 },                           // steam room, arms raised, sidelong glance
+  { k: "7980", rank: 5, x: 4720, base: 1000, h: 470, water: .56 },                // pool, eyes closed
+  { k: "7976", rank: 6, x: 5240, base: 905, h: 470, water: .95 },               // pool, sitting in the water, chin on hand, looking down
+  { k: "8993", rank: 8, x: 5760, base: 985, h: 500, water: .58 },       // pool, straight at you
+  { k: "7977", rank: 7, x: 6815, base: 884, h: 630, arch: 1 },                            // doorway, eyes down and aside
+];
+
+const ROOMS = [
+  { name: "Umkleide",        sub: "changing room", x0: -400, x1: 1000, dens: .35, rate: .0030, step: "slate" },
+  { name: "Finnische Sauna", sub: "90 °C",         x0: 1000, x1: 2400, dens: .985, rate: .0016, step: "wood" },
+  { name: "Erlebnisdusche",  sub: "showers",       x0: 2400, x1: 2800, dens: .70, rate: .0030, step: "wet" },
+  { name: "Dampfbad",        sub: "45 °C · 100 %", x0: 2800, x1: 4000, dens: 1.0, rate: .0030, step: "wet" },
+  { name: "Schwimmhalle",    sub: "pool",          x0: 4000, x1: 6300, dens: .975, rate: .0014, step: "wet" },
+  { name: "Ruheraum",        sub: "bitte Ruhe",    x0: 6300, x1: 7300, dens: .985, rate: .0012, step: "wood" },
+];
+// things you can touch (world units)
+const HOOK_FREE = { x: 935, y: 316 };
+const TOWELS = { x0: 395, x1: 485, y0: 700, y1: 765 };
+const STOVE = { x0: 2090, x1: 2290, y0: 550, y1: 860 };
+const EXIT_DOOR = { x0: -290, x1: -40, y0: 200, y1: 860 };
+const LOCKER = { x: 356, y: 250, w: 88, h: 296 };   // no. 7, yours
+
+/* ---------- tiny svg helpers ---------- */
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const R = (x, y, w, h, fill, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
+const C = (cx, cy, r, fill, extra = "") => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${extra}/>`;
+const P = (d, fill, extra = "") => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const T = (x, y, s, txt, extra = "") => `<text x="${x}" y="${y}" font-size="${s}" ${extra}>${txt}</text>`;
+// a little absolutely-positioned svg, animated on its own so the big room never repaints
+function anim(parent, x, y, w, h, inner, cls = "", style = "") {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  el.setAttribute("class", "a " + cls);
+  el.setAttribute("width", w); el.setAttribute("height", h);
+  el.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+  el.style.cssText = `left:${x}px;top:${y}px;${style}`;
+  el.innerHTML = inner;
+  document.getElementById(parent).appendChild(el);
+  return el;
+}
+
+/* ---------- paper-grain, baked once ---------- */
+const grainURL = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 160;
+  const g = c.getContext("2d"), d = g.createImageData(160, 160);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = 60; d.data[i + 1] = 35; d.data[i + 2] = 15; d.data[i + 3] = v * v * 70; }
+  g.putImageData(d, 0, 0); return c.toDataURL();
+})();
+
+/* ---------- patterns ---------- */
+function defs() {
+  let mosaic = "";
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const l = 30 + rnd() * 18, h = 172 + rnd() * 18;
+    mosaic += R(i * 16 + 1, j * 16 + 1, 14, 14, `hsl(${h.toFixed(1)},${(38 + rnd() * 20).toFixed(1)}%,${l.toFixed(1)}%)`);
+  }
+  const mosaicDark = mosaic.replace(/hsl\(([\d.]+),([\d.]+)%,([\d.]+)%\)/g, (m, h, s, l) => `hsl(${h},${s}%,${(l * .62).toFixed(1)}%)`);
+  let pine = "";
+  ["#c99460", "#bf8853", "#cf9c68", "#b98250"].forEach((c, i) => { pine += R(i * 46, 0, 44, 400, c) + R(i * 46 + 44, 0, 2, 400, "#5b3518"); });
+  for (let i = 0; i < 14; i++) pine += P(`M${rnd() * 184} ${rnd() * 400} q ${4 - rnd() * 8} 30 0 60`, "none", `stroke="#9c6a3c" stroke-width="1" opacity=".5"`);
+  let slate = "";
+  for (let i = 0; i < 3; i++) slate += R(i * 80 + 1, 1, 78, 38, `hsl(25,${6 + rnd() * 6}%,${20 + rnd() * 8}%)`) + R(i * 80 - 39, 41, 78, 38, `hsl(25,${6 + rnd() * 6}%,${20 + rnd() * 8}%)`);
+  return `<defs>
+    <pattern id="grainPat" width="160" height="160" patternUnits="userSpaceOnUse"><image href="${grainURL}" width="160" height="160"/></pattern>
+    <pattern id="pine" width="184" height="400" patternUnits="userSpaceOnUse">${pine}</pattern>
+    <pattern id="slats" width="40" height="34" patternUnits="userSpaceOnUse">${R(0, 0, 40, 28, "#d29c63")}${R(0, 0, 40, 4, "#e2b27a")}${R(0, 28, 40, 6, "#3a2111")}</pattern>
+    <pattern id="slatsDark" width="40" height="34" patternUnits="userSpaceOnUse">${R(0, 0, 40, 28, "#b47a46")}${R(0, 28, 40, 6, "#2b170a")}</pattern>
+    <pattern id="ceil" width="120" height="70" patternUnits="userSpaceOnUse">${R(0, 0, 120, 70, "#3a2415")}${R(0, 0, 4, 70, "#22150b")}</pattern>
+    <pattern id="tiles" width="60" height="60" patternUnits="userSpaceOnUse">${R(0, 0, 60, 60, "#b8b2a6")}${R(1, 1, 58, 58, "#ece8e0")}${R(1, 1, 58, 8, "#f6f3ee")}</pattern>
+    <pattern id="bigtile" width="160" height="80" patternUnits="userSpaceOnUse">${R(0, 0, 160, 80, "#a99f8f")}${R(1, 1, 158, 78, "#d9d0bf")}${R(1, 1, 158, 20, "#e2dacb")}</pattern>
+    <pattern id="mosaic" width="64" height="64" patternUnits="userSpaceOnUse">${R(0, 0, 64, 64, "#0f2b2a")}${mosaic}</pattern>
+    <pattern id="mosaicDark" width="64" height="64" patternUnits="userSpaceOnUse">${R(0, 0, 64, 64, "#0a1c1b")}${mosaicDark}</pattern>
+    <pattern id="slate" width="240" height="80" patternUnits="userSpaceOnUse">${R(0, 0, 240, 80, "#120c08")}${slate}</pattern>
+    <pattern id="deck" width="120" height="50" patternUnits="userSpaceOnUse">${R(0, 0, 120, 50, "#8f8574")}${R(1, 1, 118, 48, "#c4b9a5")}</pattern>
+    <pattern id="duck" width="30" height="140" patternUnits="userSpaceOnUse">${R(0, 0, 24, 140, "#a8733f")}${R(24, 0, 6, 140, "#1d1108")}</pattern>
+    <filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd6e0" stop-opacity=".38"/>
+      <stop offset=".3" stop-color="#4fb0c4" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#2a7d96" stop-opacity=".62"/>
+    </linearGradient>
+    <linearGradient id="glowDoor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset="1" stop-color="#c9772f"/></linearGradient>
+    <linearGradient id="hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a20"/><stop offset=".7" stop-color="#6b5240"/><stop offset="1" stop-color="#2a1d14"/></linearGradient>
+    <radialGradient id="lampGlow"><stop offset="0" stop-color="#ffd59a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="emberGlow"><stop offset="0" stop-color="#ff7a2a" stop-opacity=".6"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="stone"><stop offset="0" stop-color="#9a9590"/><stop offset=".6" stop-color="#55514d"/><stop offset="1" stop-color="#2a2725"/></radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b1b1d"/><stop offset=".45" stop-color="#3d3d42"/><stop offset="1" stop-color="#17171a"/></linearGradient>
+    <linearGradient id="birch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cfa6"/><stop offset="1" stop-color="#d2b48a"/></linearGradient>
+    <linearGradient id="arch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2422"/><stop offset="1" stop-color="#174845"/></linearGradient>
+    <mask id="holes" maskUnits="userSpaceOnUse" x="-600" y="0" width="7900" height="1000">
+      ${R(-600, 0, 7900, 1000, "#fff")}
+      ${C(2610, 320, 72, "#000")}
+      ${R(4160, 130, 1980, 505, "#000")}
+    </mask>
+  </defs>`;
+}
+
+/* ---------- far layer: snowy night forest through the windows ---------- */
+function far() {
+  let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0b1430"/><stop offset=".55" stop-color="#2b3560"/><stop offset=".75" stop-color="#6a5c7e"/></linearGradient>
+    <radialGradient id="moon"><stop offset="0" stop-color="#fffbe8"/><stop offset=".25" stop-color="#fff6d6" stop-opacity=".9"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient></defs>`;
+  s += R(0, 0, 5200, 1000, "url(#sky)");
+  for (let i = 0; i < 260; i++) s += C(rnd() * 5200, rnd() * 420, rnd() * 1.3 + .3, "#fff", `opacity="${(.3 + rnd() * .7).toFixed(2)}"`);
+  s += C(2350, 220, 150, "url(#moon)") + C(2350, 220, 34, "#fffaf0");
+  let d = "M0 560"; for (let x = 0; x <= 5200; x += 140) d += ` L${x} ${470 + Math.sin(x / 420) * 50 + rnd() * 40}`; d += " L5200 1000 L0 1000Z";
+  s += P(d, "#3c4466");
+  let d2 = "M0 600"; for (let x = 0; x <= 5200; x += 90) d2 += ` L${x} ${560 + Math.sin(x / 300 + 1) * 30 + rnd() * 20}`; d2 += " L5200 1000 L0 1000Z";
+  s += P(d2, "#c9d3e6") + R(0, 640, 5200, 360, "#dfe6f2");
+  for (let i = 0; i < 160; i++) {
+    const x = rnd() * 5200, base = 600 + rnd() * 120, h = 60 + rnd() * 150 * (base - 560) / 120, w = h * .38;
+    s += P(`M${x} ${base - h} L${x + w} ${base} L${x - w} ${base}Z`, `hsl(${150 + rnd() * 20},${20 + rnd() * 15}%,${10 + rnd() * 8}%)`);
+    s += P(`M${x} ${base - h} L${x + w * .35} ${base - h * .62} L${x - w * .35} ${base - h * .62}Z`, "#eef3fa", `opacity=".85"`);
+    s += P(`M${x - w * .55} ${base - h * .35} L${x + w * .55} ${base - h * .35} L${x + w * .7} ${base - h * .28} L${x - w * .7} ${base - h * .28}Z`, "#e8eef7", `opacity=".6"`);
+  }
+  document.getElementById("farSvg").innerHTML = s;
+}
+
+/* ---------- back layer: the rooms (static: nothing in here animates) ---------- */
+function back() {
+  let s = defs();
+  let walls = "";
+  walls += R(-600, 70, 1600, 790, "#e1cfb2") + R(-600, 600, 1600, 260, "url(#pine)") + R(-600, 596, 1600, 8, "#8a5a33");
+  walls += R(1000, 70, 1400, 790, "url(#pine)");
+  walls += R(2400, 70, 400, 790, "url(#tiles)");
+  walls += R(2800, 70, 1200, 790, "url(#mosaic)");
+  walls += R(4000, 70, 2300, 790, "url(#bigtile)");
+  walls += R(6300, 70, 1000, 790, "#6d3826");
+  walls += R(-600, 0, 7900, 72, "url(#ceil)") + R(-600, 66, 7900, 8, "#1a1009");
+  s += `<g mask="url(#holes)">${walls}${R(-600, 0, 7900, FLOOR, "url(#grainPat)", `opacity=".6"`)}</g>`;
+
+  s += R(-600, FLOOR, 1600, 460, "url(#slate)");
+  s += R(1000, FLOOR, 1400, 460, "url(#duck)");
+  s += R(2400, FLOOR, 1600, 460, "url(#tiles)", `opacity=".9"`);
+  s += R(4000, FLOOR, 2300, 460, "url(#deck)");
+  s += R(6300, FLOOR, 1000, 460, "#4b2a1b");
+  s += R(-600, FLOOR, 7900, 10, "#000", `opacity=".25"`) + R(-600, FLOOR, 7900, 460, "#000", `opacity=".12"`);
+
+  // ----- the way in and out: a sliding door to the corridor
+  s += R(EXIT_DOOR.x0, EXIT_DOOR.y0, EXIT_DOOR.x1 - EXIT_DOOR.x0, FLOOR - EXIT_DOOR.y0, "url(#hall)");
+  s += R(EXIT_DOOR.x0 + 40, 300, 170, 6, "#000", `opacity=".2"`);
+  s += `<ellipse cx="${(EXIT_DOOR.x0 + EXIT_DOOR.x1) / 2}" cy="260" rx="90" ry="40" fill="url(#lampGlow)" opacity=".6"/>`;
+  s += R(EXIT_DOOR.x0 - 14, EXIT_DOOR.y0 - 14, EXIT_DOOR.x1 - EXIT_DOOR.x0 + 28, 14, "#6a4022") +
+       R(EXIT_DOOR.x0 - 14, EXIT_DOOR.y0, 14, FLOOR - EXIT_DOOR.y0, "#6a4022") + R(EXIT_DOOR.x1, EXIT_DOOR.y0, 14, FLOOR - EXIT_DOOR.y0, "#6a4022");
+  s += R(EXIT_DOOR.x0 - 30, EXIT_DOOR.y0 - 40, EXIT_DOOR.x1 - EXIT_DOOR.x0 + 60, 12, "#5b5650");   // door track
+  s += signPlaque(EXIT_DOOR.x0 + 30, 120, 190, 44, "Eingang · Ausgang", "#127a44", "#ffffff");
+
+  // ----- Umkleide
+  s += signPlaque(170, 150, 300, 56, "Saunalandschaft  →", "#1d1d1b", "#f6f3ec");
+  s += signPlaque(170, 214, 300, 34, "Vor dem Saunagang: duschen", "#f6f3ec", "#1d1d1b");
+  s += R(-18, 150, 92, FLOOR - 150, "url(#tiles)") + R(-18, 150, 92, 6, "#b9bec3");
+  s += R(22, 150, 10, 96, "#b9bec3") + `<ellipse cx="27" cy="252" rx="38" ry="9" fill="#9aa0a6"/><ellipse cx="27" cy="248" rx="38" ry="8" fill="#d6dade" stroke="#7d8287" stroke-width="2"/>`;
+  s += C(27, 520, 15, "#d6dade", `stroke="#7d8287" stroke-width="2.5"`) + P("M27 520 L54 506", "none", `stroke="#c4261a" stroke-width="6" stroke-linecap="round"`);
+  s += `<ellipse cx="27" cy="${FLOOR + 14}" rx="22" ry="5" fill="#9aa0a6"/>`;
+  for (let c = 0; c < 6; c++) for (let r = 0; r < 2; r++) {
+    const x = 80 + c * 92, y = 250 + r * 300;
+    s += R(x, y, 88, 296, "url(#birch)", `stroke="#9b7a52" stroke-width="2"`);
+    s += C(x + 70, y + 150, 9, "#b23a24") + T(x + 70, y + 154, 10, String(c * 2 + r + 1), `fill="#fff" font-weight="700" text-anchor="middle" font-family="sans-serif"`);
+    for (let v = 0; v < 4; v++) s += R(x + 22, y + 24 + v * 10, 44, 3, "#8c6c46", `opacity=".6"`);
+    if ((c + r) % 4 === 1) s += P(`M${x + 70} ${y + 159} q -6 30 4 58 q 6 -10 0 -58`, "#e57b2c");
+  }
+  s += R(90, 760, 540, 24, "#c68f58") + R(90, 760, 540, 4, "#e2b27a") + R(110, 784, 14, 76, "#7a4b26") + R(596, 784, 14, 76, "#7a4b26");
+  s += R(665, 300, 300, 12, "#8a5a33");
+  [705, 780, 855].forEach((x, i) => { s += C(x, 316, 6, "#555") + robe(x, 320, i); });
+  s += C(HOOK_FREE.x, HOOK_FREE.y, 6, "#555") + P(`M${HOOK_FREE.x} ${HOOK_FREE.y} q 0 14 10 14`, "none", `stroke="#555" stroke-width="4"`);
+  s += enamelSign(700, 120, 150);
+  s += slipper(700, 905) + slipper(742, 912);
+
+  // ----- Sauna
+  s += signPlaque(1040, 110, 250, 50, "Finnische Sauna · 90°", "#5a3418", "#f0d6ad");
+  s += R(1040, 380, 1000, 70, "url(#slats)");
+  s += R(1040, 470, 1000, 30, "url(#slats)") + R(1040, 500, 1000, 140, "url(#slatsDark)");
+  s += R(1040, 640, 1000, 24, "url(#slats)") + R(1040, 664, 1000, 96, "url(#slatsDark)");
+  s += R(1040, 760, 1000, 20, "url(#slats)") + R(1040, 780, 1000, 80, "url(#slatsDark)");
+  [500, 664, 780].forEach(y => s += `<rect x="1040" y="${y}" width="1000" height="34" fill="url(#lampGlow)" opacity=".5"/>`);
+  s += thermo(2190, 250);
+  s += `<ellipse cx="2190" cy="780" rx="220" ry="160" fill="url(#emberGlow)"/>`;
+  s += R(2110, 640, 160, 220, "url(#steel)", `rx="4"`);
+  s += R(2135, 720, 110, 26, "#5a2a10");
+  for (let i = 0; i < 22; i++) { const r = 16 + rnd() * 14; s += `<ellipse cx="${2118 + rnd() * 144}" cy="${600 + rnd() * 40 - (i < 7 ? 14 : 0)}" rx="${r}" ry="${r * .72}" fill="url(#stone)"/>`; }
+  s += R(2085, 690, 210, 10, "#b07a48") + R(2085, 690, 10, 170, "#8a5a33") + R(2285, 690, 10, 170, "#8a5a33");
+  s += bucket(2022, 820);
+  s += `<circle cx="2330" cy="160" r="160" fill="url(#lampGlow)" opacity=".7"/>` + R(2290, 120, 80, 60, "#cf9a62", `opacity=".9"`);
+  for (let i = 0; i < 6; i++) s += R(2294 + i * 13, 120, 5, 60, "#7a4b26");
+  s += `<ellipse cx="1760" cy="906" rx="120" ry="14" fill="url(#shadow)"/>`;
+
+  // ----- Showers
+  s += signPlaque(2450, 110, 200, 50, "Erlebnisdusche", "#1d1d1b", "#f2efe8");
+  s += C(2610, 320, 80, "none", `stroke="#7d7a74" stroke-width="16"`) + C(2610, 320, 72, "none", `stroke="#d9d6cf" stroke-width="4"`);
+  s += R(2469, 70, 12, 168, "#b9bec3") + R(2469, 70, 3, 168, "#fff", `opacity=".5"`);
+  s += `<ellipse cx="2475" cy="246" rx="86" ry="17" fill="#9aa0a6"/><ellipse cx="2475" cy="240" rx="86" ry="15" fill="#d6dade" stroke="#7d8287" stroke-width="2"/>`;
+  for (let i = 0; i < 9; i++) s += C(2421 + i * 13.5, 252, 2.2, "#6d7378");
+  s += R(2469, 440, 12, 100, "#b9bec3") + C(2475, 540, 26, "#d6dade", `stroke="#7d8287" stroke-width="3"`) + C(2475, 540, 9, "#9aa0a6") +
+       P("M2475 540 L2523 514", "none", `stroke="#3b82c4" stroke-width="9" stroke-linecap="round"`) + C(2523, 514, 7, "#3b82c4");
+  s += `<ellipse cx="2475" cy="${FLOOR + 22}" rx="30" ry="6" fill="#9aa0a6"/>`;
+  s += `<ellipse cx="2475" cy="${FLOOR + 6}" rx="60" ry="8" fill="#dff1f7" opacity=".5"/>`;
+  s += plant(2730, FLOOR, .9);
+
+  // ----- Steam room
+  s += signPlaque(2850, 110, 230, 50, "Dampfbad · 45°", "#0e2a28", "#cfe9e4");
+  s += P(`M3170 640 L3170 330 Q3435 120 3700 330 L3700 640Z`, "url(#arch)");
+  s += P(`M3190 640 L3190 340 Q3435 150 3680 340 L3680 640Z`, "url(#mosaicDark)", `opacity=".9"`);
+  s += R(2840, 640, 1140, 22, "url(#tiles)");
+  s += C(3930, 840, 9, "#b08d57");
+
+  // ----- Pool hall
+  s += signPlaque(4040, 80, 220, 44, "Schwimmhalle", "#2a2a2a", "#f2efe8");
+  for (let x = 4150; x <= 6150; x += 250) s += R(x - 5, 125, 10, 520, "#3b3530");
+  s += R(4150, 120, 2000, 12, "#3b3530") + R(4150, 375, 2000, 8, "#3b3530") + R(4140, 635, 2020, 16, "#5b524a");
+  s += R(4000, 745, 2300, 14, "#ece6da");
+  [4450, 4950, 5450, 5950].forEach(x => {
+    s += R(x - 1, 72, 2, 190, "#222") + C(x, 280, 26, "#fff1d2") + `<circle cx="${x}" cy="280" r="110" fill="url(#lampGlow)" opacity=".55"/>`;
+  });
+  s += lounger(4120, 730);
+  s += towelStack(4330, 860, true);
+  s += R(6090, 700, 160, 14, "#a7774a") + R(6100, 714, 10, 146, "#7a5534") + R(6230, 714, 10, 146, "#7a5534");
+  s += towelStack(6100, 700);
+  s += P("M6192 700 L6188 650 Q6190 630 6200 625 L6200 610 L6212 610 L6212 625 Q6222 630 6224 650 L6220 700Z", "rgba(210,235,245,.6)", `stroke="#8fb0bd" stroke-width="2"`) + R(6191, 662, 31, 37, "rgba(140,200,225,.45)");
+
+  // ----- Ruheraum
+  s += P(`M6630 ${FLOOR} L6630 360 Q6830 210 7030 360 L7030 ${FLOOR}Z`, "url(#glowDoor)");
+  s += `<ellipse cx="6830" cy="560" rx="380" ry="320" fill="url(#lampGlow)" opacity=".6"/>`;
+  s += P(`M6680 780 L6800 780 L6860 730 L6890 735 L6840 790 L6680 790Z`, "#8a4a26", `opacity=".55"`);
+  s += P(`M6900 790 L7000 790 L7030 750 L7040 755 L7010 800 L6900 800Z`, "#8a4a26", `opacity=".45"`);
+  s += P(`M6630 ${FLOOR} L6630 360 Q6830 210 7030 360 L7030 ${FLOOR}`, "none", `stroke="#3b1e12" stroke-width="26"`);
+  s += signPlaque(6700, 150, 260, 50, "Ruheraum · bitte Ruhe", "#3b1e12", "#f2dcc0");
+  s += R(6360, 571, 240, 16, "#b98250") + R(6370, 587, 220, 273, "#8a5a33") + R(6370, 587, 220, 273, "url(#slatsDark)", `opacity=".5"`);
+  s += plant(6420, 571, .6);
+  s += `<ellipse cx="6815" cy="884" rx="110" ry="13" fill="url(#shadow)"/>`;
+  s += `<ellipse cx="7150" cy="${FLOOR + 6}" rx="150" ry="12" fill="url(#shadow)"/>` + lounger(7060, 742);
+  s += R(7180, 712, 76, 20, "#c9a27c", `rx="5"`) + R(7180, 718, 76, 4, "#8a5a33", `opacity=".5"`) + R(7030, 616, 46, 26, "#efe8dc", `rx="10" transform="rotate(-70 7053 629)"`);
+  s += R(7280, 0, 400, 1320, "#140c07");
+  document.getElementById("backSvg").innerHTML = s;
+}
+
+/* ---------- moving bits, each in its own small layer ---------- */
+let towelEl, myRobeEl, hookRing, exitPanel, lockerDoorEl, lockerPhone, hourglassEl, benchTowel, glassEl;
+function anims() {
+  anim("anims", 2135, 720, 110, 26, R(2135, 720, 110, 26, "#ff7a2a") + [...Array(9)].map((_, i) => R(2138 + i * 12, 720, 6, 26, "#160d08")).join(""), "ember");
+  for (let i = 0; i < 3; i++) anim("anims", 2100 + i * 34, 500, 140, 120, `<ellipse cx="${2170 + i * 34}" cy="570" rx="42" ry="26" fill="#fff" filter="url(#soft)"/>`, "puff", `animation-delay:${i * 1.3}s;opacity:0`);
+  let drops = "";
+  for (let i = 0; i < 46; i++) { const x = 2445 + rnd() * 60, y = 220 + rnd() * 650; drops += R(x, y, 1.6, 18 + rnd() * 14, "#e6f4fb", `opacity=".75"`); }
+  anim("anims", 2440, 220, 70, 700, drops, "drops");
+  for (let gi = 0; gi < 3; gi++) {
+    let st = ""; for (let i = 0; i < 16; i++) st += C(2820 + rnd() * 1160, 80 + rnd() * 160, 1.6 + rnd() * 1.8, "#fff6d8");
+    anim("anims", 2810, 70, 1180, 190, st, "twinkle", `animation-delay:${-gi * .9}s`);
+  }
+  for (let i = 0; i < 3; i++) anim("anims", 3870, 740, 120, 120, `<ellipse cx="3930" cy="810" rx="50" ry="30" fill="#fff" filter="url(#soft)"/>`, "puff", `animation-delay:${i * 1.2}s;opacity:0`);
+  let rip = "";
+  for (let i = 0; i < 70; i++) { const x = 4390 + rnd() * 1640, y = 762 + rnd() * 120, w = 30 + rnd() * 90; rip += R(x, y, w, 2, "#e8fbff", `opacity="${(.15 + rnd() * .35).toFixed(2)}" rx="1"`); }
+  anim("frontAnims", 4380, 760, 1690, 140, rip, "ripple");
+
+  // your things
+  towelEl = anim("anims", 390, 690, 100, 75, towelStack(400, 760), "");
+  myRobeEl = anim("anims", HOOK_FREE.x - 70, HOOK_FREE.y, 140, 320, robe(HOOK_FREE.x, HOOK_FREE.y + 4, 3), "hidden", "transition:opacity .9s");
+  for (const sp of SPOTS) sp.el = anim("worldTop", sp.x - 40, sp.y - 40, 80, 80,
+    C(sp.x, sp.y, 24, "rgba(255,250,240,.4)", `class="dot" stroke="#2b2d35" stroke-width="8" stroke-opacity=".5"`) + C(sp.x, sp.y, 24, "none", `stroke="#e8792f" stroke-width="4.5"`) +
+    C(sp.x, sp.y, 6, "#e8792f", `stroke="#2b2d35" stroke-width="1.5"`), "spot hidden");
+  hookRing = anim("anims", HOOK_FREE.x - 34, HOOK_FREE.y - 34, 68, 68, C(HOOK_FREE.x, HOOK_FREE.y, 26, "none", `stroke="#fff6d8" stroke-width="3"`), "pulse");
+  // the sliding door, open into its pocket
+  const wrap = document.createElement("div");
+  wrap.style.cssText = `position:absolute;left:${EXIT_DOOR.x0}px;top:${EXIT_DOOR.y0}px;width:${EXIT_DOOR.x1 - EXIT_DOOR.x0}px;height:${FLOOR - EXIT_DOOR.y0}px;overflow:hidden`;
+  exitPanel = document.createElement("div");
+  exitPanel.style.cssText = `position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg,#8a5a33 0 3px,#9b6a3e 3px 60px,#2e1a0b 60px 63px);box-shadow:inset -8px 0 14px rgba(0,0,0,.35)`;
+  exitPanel.innerHTML = `<div style="position:absolute;right:16px;top:44%;width:16px;height:90px;border-radius:8px;background:linear-gradient(90deg,#3e2410,#a8733f,#6b4322)"></div>`;
+  wrap.appendChild(exitPanel);
+  document.getElementById("anims").appendChild(wrap);
+  // your locker: inside, the phone, and a door that swings
+  const L = LOCKER;
+  anim("anims", L.x, L.y, L.w, L.h, R(L.x, L.y, L.w, L.h, "#3a2a1c") + R(L.x + 6, L.y + 6, L.w - 12, L.h - 12, "#22170e") + R(L.x + 6, L.y + 110, L.w - 12, 5, "#5a4632"));
+  lockerPhone = anim("anims", L.x + 22, L.y + 62, 30, 50, R(L.x + 25, L.y + 64, 24, 46, "#16161a", `rx="5"`), "", "opacity:0;transition:opacity .2s");
+  let ld = R(L.x, L.y, L.w, L.h, "url(#birch)", `stroke="#9b7a52" stroke-width="2"`) + C(L.x + 70, L.y + 150, 9, "#b23a24") +
+    T(L.x + 70, L.y + 154, 10, "7", `fill="#fff" font-weight="700" text-anchor="middle" font-family="sans-serif"`);
+  for (let v = 0; v < 4; v++) ld += R(L.x + 22, L.y + 24 + v * 10, 44, 3, "#8c6c46", `opacity=".6"`);
+  lockerDoorEl = anim("anims", L.x, L.y, L.w, L.h, ld, "", "transform-origin:0 50%;transition:transform .55s cubic-bezier(.3,.7,.3,1)");
+  hourglassEl = anim("anims", 1955, 554, 60, 92, hourglass(1985, 560), "", "transform-origin:50% 50%;transition:transform .8s cubic-bezier(.4,.1,.2,1)");
+  benchTowel = anim("anims", 1890, 742, 140, 36, R(1895, 748, 130, 16, "#f4efe6", `rx="6"`) + R(1895, 760, 130, 12, "#e9e2d5", `rx="5"`) + R(1950, 748, 9, 24, "#d34c3a"),
+    "", "transform-origin:0 50%;transform:scaleX(0);transition:transform .6s ease-out");
+  glassEl = anim("anims", 6226, 668, 26, 34, P("M6228 670 L6250 670 L6247 700 L6231 700Z", "rgba(205,232,242,.65)", `stroke="#8fb0bd" stroke-width="2"`) + R(6231, 684, 16, 15, "rgba(140,200,225,.5)"), "", "transition:opacity .25s");
+}
+
+/* ---------- front layer: in front of the figures ---------- */
+function front() {
+  let s = "";
+  s += R(2840, 660, 1140, 200, "url(#mosaicDark)") + R(2840, 660, 1140, 6, "#0a1716", `opacity=".6"`);
+  s += R(4380, 759, 1680, 150, "url(#water)");
+  s += R(4380, 757, 1680, 4, "#e8fbff", `opacity=".7"`);
+  s += R(4000, 905, 2300, 415, "url(#deck)") + R(4000, 902, 2300, 8, "#ece6da");
+  s += R(4370, 755, 10, 152, "#ece6da") + R(6060, 755, 10, 152, "#ece6da");
+  s += P(`M5980 735 q 0 -40 30 -40 q 30 0 30 40 L6040 900`, "none", `stroke="#c9ced3" stroke-width="7"`);
+  s += P(`M5950 735 q 0 -40 30 -40 q 30 0 30 40 L6010 900`, "none", `stroke="#c9ced3" stroke-width="7"`);
+  document.getElementById("frontSvg").innerHTML = s;
+}
+
+/* ---------- foreground: nearer than the room, moves faster ---------- */
+const FGF = 1.35;
+function fgLayer() {
+  let s = "";
+  [1000, 2400, 2800, 4000, 6300].forEach((wx, i) => {
+    const x = wx * FGF;
+    const col = ["#6a4022", "#8f8a82", "#2f4c48", "#4a4038", "#3b1e12"][i];
+    s += R(x - 40, -20, 80, 1400, col) + R(x - 40, -20, 12, 1400, "#000", `opacity=".25"`) + R(x + 28, -20, 12, 1400, "#fff", `opacity=".08"`);
+  });
+  s += bigLeaves(4060 * FGF, 1000) + bigLeaves(2730 * FGF, 1030, .8);
+  document.getElementById("fgSvg").innerHTML = s;
+}
+
+/* ---------- props ---------- */
+function signPlaque(x, y, w, h, text, bg, fg) {
+  return R(x, y, w, h, bg, `rx="6"`) + R(x + 4, y + 4, w - 8, h - 8, "none", `rx="4" stroke="${fg}" stroke-opacity=".35"`) +
+    T(x + w / 2, y + h / 2 + h * .17, h * .42, text, `fill="${fg}" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="600" letter-spacing="1"`);
+}
+function enamelSign(x, y, w) {
+  const h = w * .72;
+  return R(x, y, w, h, "#f6f3ec", `rx="10" stroke="#1d1d1b" stroke-width="3"`) +
+    C(x + w / 2, y + 42, 26, "none", `stroke="#c4261a" stroke-width="5"`) +
+    R(x + w / 2 - 9, y + 26, 18, 32, "none", `rx="3" stroke="#1d1d1b" stroke-width="3"`) +
+    P(`M${x + w / 2 - 18} ${y + 60} L${x + w / 2 + 18} ${y + 24}`, "none", `stroke="#c4261a" stroke-width="5"`) +
+    T(x + w / 2, y + 88, 13, "Bitte keine Handys", `text-anchor="middle" font-weight="700" fill="#1d1d1b" font-family="Barlow Semi Condensed, sans-serif"`);
+}
+function robe(x, y, i) {
+  const c = ["#f4f0e8", "#ebe5da", "#f7f4ee", "#efe6d6"][i];
+  const trim = i === 3 ? P(`M${x} ${y} l -18 120 l 18 40 l 18 -40Z`, "#c4705a", `opacity=".55"`) : P(`M${x} ${y} l -18 120 l 18 40 l 18 -40Z`, "#d9d2c5");
+  return P(`M${x} ${y} q -38 6 -46 40 l -14 250 q 60 16 120 0 l -14 -250 q -8 -34 -46 -40Z`, c) + trim +
+    R(x - 58, y + 150, 116, 12, i === 3 ? "#c4705a" : "#e2dbcf", i === 3 ? `opacity=".6"` : "") + P(`M${x - 40} ${y + 50} l -6 230`, "none", `stroke="#d4ccbf" stroke-width="2"`);
+}
+function towelStack(x, y, big) {
+  let s = ""; const n = big ? 4 : 3;
+  for (let i = 0; i < n; i++) s += R(x, y - (i + 1) * 16, 80, 15, i % 2 ? "#f4efe6" : "#e9e2d5", `rx="7"`);
+  return s;
+}
+function slipper(x, y) { return `<ellipse cx="${x}" cy="${y}" rx="22" ry="7" fill="#e6e1d8"/>` + P(`M${x - 6} ${y - 4} q 12 -14 24 0`, "#c4261a"); }
+function hourglass(x, y) {
+  return R(x - 22, y, 44, 6, "#8a5a33") + R(x - 22, y + 74, 44, 6, "#8a5a33") +
+    P(`M${x - 16} ${y + 6} L${x + 16} ${y + 6} L${x + 2} ${y + 40} L${x + 16} ${y + 74} L${x - 16} ${y + 74} L${x - 2} ${y + 40}Z`, "#fff", `opacity=".55" stroke="#c9b48e"`) +
+    P(`M${x - 10} ${y + 74} L${x + 10} ${y + 74} L${x} ${y + 58}Z`, "#e2c47c");
+}
+function thermo(x, y) {
+  return C(x, y, 42, "#7b4f2a") + C(x, y, 34, "#f3ead8") + P(`M${x} ${y} L${x + 22} ${y - 14}`, "none", `stroke="#b11" stroke-width="3"`) +
+    T(x, y + 22, 11, "°C", `text-anchor="middle" fill="#3a2312" font-weight="700" font-family="sans-serif"`);
+}
+function bucket(x, y) {
+  return P(`M${x} ${y} h 56 l -6 40 h -44Z`, "#c8915a") + R(x + 1, y + 8, 54, 3, "#999") + R(x + 3, y + 30, 50, 3, "#999") +
+    P(`M${x + 30} ${y + 10} L${x + 70} ${y - 60}`, "none", `stroke="#8a5730" stroke-width="5" stroke-linecap="round"`);
+}
+function plant(x, y, sc) {
+  let s = P(`M${x - 34 * sc} ${y} l ${8 * sc} ${-80 * sc} h ${52 * sc} l ${8 * sc} ${80 * sc}Z`, "#6d5a4a");
+  for (let i = 0; i < 9; i++) {
+    const a = -Math.PI / 2 + (i - 4) * .32, L = (90 + rnd() * 70) * sc;
+    const ox = x, oy = y - 80 * sc, ex = ox + Math.cos(a) * L, ey = oy + Math.sin(a) * L;
+    s += P(`M${ox} ${oy} Q ${(ox + ex) / 2 + 20 * sc} ${(oy + ey) / 2} ${ex} ${ey} Q ${(ox + ex) / 2 - 20 * sc} ${(oy + ey) / 2} ${ox} ${oy}`, `hsl(${120 + rnd() * 30},${30 + rnd() * 20}%,${22 + rnd() * 12}%)`);
+  }
+  return s;
+}
+function bigLeaves(x, y, sc = 1) {
+  let s = "";
+  for (let i = 0; i < 7; i++) {
+    const a = -Math.PI / 2 + (i - 3) * .38, L = (380 + rnd() * 200) * sc;
+    const ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L, w = 90 * sc;
+    s += P(`M${x} ${y} Q ${(x + ex) / 2 + w} ${(y + ey) / 2} ${ex} ${ey} Q ${(x + ex) / 2 - w} ${(y + ey) / 2} ${x} ${y}`, `hsl(${125 + rnd() * 25},${28 + rnd() * 18}%,${9 + rnd() * 8}%)`);
+  }
+  return s;
+}
+function lounger(x, y) {
+  return R(x, y, 220, 22, "#a7774a", `rx="4"`) + P(`M${x} ${y} L${x - 40} ${y - 120} L${x - 22} ${y - 124} L${x + 16} ${y}`, "#a7774a") +
+    R(x + 8, y + 22, 10, FLOOR - y - 22, "#6f4b2c") + R(x + 200, y + 22, 10, FLOOR - y - 22, "#6f4b2c") +
+    R(x - 8, y - 12, 230, 14, "#efe8dc", `rx="6"`);
+}
+
+/* ---------- figures ---------- */
+const worldEl = document.getElementById("world");
+const figsEl = document.getElementById("figs");
+for (const f of FIGS) {
+  const wrap = document.createElement("div");
+  wrap.className = "fig";
+  const img = new Image();
+  img.src = `img/cut/${f.k}.webp`; img.alt = ""; img.draggable = false;
+  img.style.setProperty("--b", (4.6 + rnd() * 1.8).toFixed(2) + "s");
+  img.style.setProperty("--d", (-rnd() * 4).toFixed(2) + "s");
+  img.style.setProperty("--sway", f.sway || "0deg");
+  wrap.appendChild(img);
+  (f.front ? worldEl : figsEl).appendChild(wrap);   // front: sits over the bench tiles
+  f.el = wrap; f.seen = false; f.aspect = .5;
+  if (f.refl) {
+    f.reflEl = document.createElement("div");
+    f.reflEl.className = "fig";
+    const ri = new Image(); ri.src = img.src; ri.alt = ""; ri.style.animation = "none";
+    f.reflEl.appendChild(ri);
+    worldEl.appendChild(f.reflEl);
+  }
+  img.onload = () => { f.aspect = img.naturalWidth / img.naturalHeight; placeFig(f); layoutPatches(); };
+  placeFig(f);
+}
+// the inside edge of the Ruheraum arch, in a figure's own pixels; everything below the arch's spring stays
+function archClip(f) {
+  const L = x => (x - f.left).toFixed(1), T = y => (y - f.top).toFixed(1), pts = [`-2000px ${T(2000)}px`, `-2000px ${T(360)}px`];
+  for (let i = 0; i <= 24; i++) { const t = i / 24, x = (1 - t) * (1 - t) * 6643 + 2 * t * (1 - t) * 6830 + t * t * 7017, y = (1 - t) * (1 - t) * 360 + 2 * t * (1 - t) * 236 + t * t * 360; pts.push(`${L(x)}px ${T(y)}px`); }
+  pts.push(`4000px ${T(360)}px`, `4000px ${T(2000)}px`);
+  return pts.join(",");
+}
+function placeFig(f) {
+  f.w = f.h * f.aspect; f.left = f.x - f.w / 2; f.top = f.base - f.h;
+  f.el.style.cssText = `left:${f.left}px;top:${f.top}px;width:${f.w}px;height:${f.h}px` +
+    (f.arch ? `;clip-path:polygon(${archClip(f)})` : "");   // raised hand goes behind the top of the arch
+  if (f.reflEl) {
+    const waterH = 905 - f.base;
+    f.reflEl.style.cssText = `left:${f.left}px;top:${f.base + 2 - f.h}px;width:${f.w}px;height:${f.h}px;opacity:.16;` +
+      `transform:scaleY(-1);transform-origin:50% 100%;filter:blur(1.2px);clip-path:inset(${f.h - waterH}px 0 0 0)`;
+  }
+}
+
+/* ---------- camera ---------- */
+let S = 1, VW = 0, VH = 0, cam = CAM_MIN, vel = 0, bob = 0, phase = 0, walked = 0;
+const LAYERS = [
+  [document.getElementById("far"), .35],
+  [worldEl, 1],
+  [document.getElementById("worldTop"), 1],
+  [document.getElementById("fg"), FGF],
+];
+const viewW = () => VW / S;
+const camMax = () => Math.max(CAM_MIN, WW - viewW());
+const camLimit = camMax;
+function applyCamera() {
+  for (const [el, f] of LAYERS) {
+    const k = f === FGF ? viewW() / 2 * (1 - FGF) : 0;
+    el.style.transform = `translate3d(${((k - cam * f) * S).toFixed(2)}px, ${(bob * S).toFixed(2)}px, 0) scale(${S})`;
+  }
+}
+
+/* ---------- steam (anchored in the world) ---------- */
+const fog = document.getElementById("fog");
+const dctx = fog.getContext("2d");
+let Q = .5;   // steam pixels per screen pixel
+let tex, swirl, lock, lctx, BW, BH;
+// how wiped each patch of steam is (0 = full steam, 1 = clear), on an 8-unit grid over the world
+const G = 8, GW = Math.ceil(WW / G), GH = Math.ceil(WH / G);
+const wipedF = new Float32Array(GW * GH);
+const rowTmp = new Float32Array(GW);
+const rateCol = new Float32Array(GW);
+const maskCan = document.createElement("canvas"); maskCan.width = GW; maskCan.height = GH;
+const mctx = maskCan.getContext("2d");
+const mimg = mctx.createImageData(GW, GH);
+for (let i = 0; i < GW; i++) { const x = i * G; rateCol[i] = (ROOMS.find(r => x >= r.x0 && x < r.x1) || ROOMS[ROOMS.length - 1]).rate; }
+
+function blobs(g, w, h, n, scale, light, dark) {
+  for (let i = 0; i < n; i++) {
+    const x = Math.random() * w, y = Math.random() * h, r = (10 + Math.random() * 90) * scale;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, Math.random() < .7 ? `rgba(255,253,249,${light()})` : `rgba(185,176,166,${dark()})`);
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+}
+function buildSteam() {
+  Q = Math.min(.5, 900 / VH);
+  const q = S * Q;
+  BW = Math.ceil(WW * q); BH = Math.ceil(WH * q);
+  fog.width = Math.ceil(VW * Q); fog.height = Math.ceil(VH * Q);
+  tex = document.createElement("canvas"); tex.width = BW; tex.height = BH;
+  const g = tex.getContext("2d");
+  g.fillStyle = "rgb(228,223,216)"; g.fillRect(0, 0, BW, BH);
+  blobs(g, BW, BH, Math.round(BW * BH / 420), q / .45, () => .06 + Math.random() * .14, () => .03 + Math.random() * .06);
+  const dg = g.createLinearGradient(0, 0, BW, 0);
+  ROOMS.forEach(r => {
+    const a = Math.max(0, Math.min(1, (r.x0 + 60) / WW)), b = Math.max(0, (r.x1 - 60) / WW);
+    dg.addColorStop(a, `rgba(0,0,0,${r.dens})`); dg.addColorStop(b, `rgba(0,0,0,${r.dens})`);
+  });
+  g.globalCompositeOperation = "destination-in"; g.fillStyle = dg; g.fillRect(0, 0, BW, BH);
+  const vg = g.createLinearGradient(0, 0, 0, BH);
+  vg.addColorStop(0, "rgba(0,0,0,1)"); vg.addColorStop(.75, "rgba(0,0,0,.98)"); vg.addColorStop(1, "rgba(0,0,0,.9)");
+  g.fillStyle = vg; g.fillRect(0, 0, BW, BH);
+  // a smaller tile of moving light and shade that rolls through the steam
+  const sw = document.createElement("canvas"); sw.width = Math.ceil(700 * q); sw.height = Math.ceil(500 * q);
+  const sg = sw.getContext("2d");
+  for (let k = 0; k < 9; k++) {  // tile-safe: draw every blob 9× around the edges
+    sg.save(); sg.translate(((k % 3) - 1) * sw.width, (Math.floor(k / 3) - 1) * sw.height);
+    seed = 99; const N = 70;
+    for (let i = 0; i < N; i++) {
+      const x = rnd() * sw.width, y = rnd() * sw.height, r = (40 + rnd() * 120) * q, light = rnd() < .55, a = .1 + rnd() * .2;
+      const gr = sg.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, light ? `rgba(255,255,255,${a})` : `rgba(160,150,140,${a * .7})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+      sg.fillStyle = gr; sg.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    sg.restore();
+  }
+  swirl = dctx.createPattern(sw, "repeat");
+  lock = document.createElement("canvas"); lock.width = BW; lock.height = BH;
+  lctx = lock.getContext("2d");
+  layoutPatches();
+}
+
+function layoutPatches() {
+  if (!tex) return;
+  const q = S * Q;
+  for (const f of FIGS) {
+    if (!f.w) continue;
+    const pad = 80;
+    const x = (f.left - pad) * q, y = (f.top - pad) * q, w = (f.w + pad * 2) * q, h = (f.h + pad * 2) * q;
+    f.px = x; f.py = y;
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h));
+    const g = c.getContext("2d");
+    g.fillStyle = "rgb(232,228,222)"; g.fillRect(0, 0, w, h);
+    g.globalAlpha = .9; g.drawImage(tex, x, y, w, h, 0, 0, w, h); g.globalAlpha = 1;
+    g.globalCompositeOperation = "destination-in";
+    g.save(); g.translate(w / 2, h / 2); g.scale(w / 2, h / 2);
+    const m = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    for (let k = 0; k <= 10; k++) { const t = k / 10, a = t < .55 ? 1 : Math.pow(Math.cos((t - .55) / .45 * Math.PI / 2), 2); m.addColorStop(t, `rgba(0,0,0,${a})`); }
+    g.fillStyle = m; g.fillRect(-1, -1, 2, 2); g.restore();
+    f.patch = c;
+    const visH = f.water || .8;
+    f.probe = { x0: f.left + f.w * .22, y0: f.top + f.h * .06, x1: f.left + f.w * .78, y1: f.top + f.h * (visH - .02) };
+  }
+  drawLocks();
+}
+const seenCount = () => FIGS.filter(f => f.seen).length;
+const isLocked = f => f.needs && seenCount() < f.needs;
+// steam over the ones who look at you can't be wiped until the others have been seen
+// over the ones who look straight at you the steam is stubborn: wiping barely thins it and it rolls straight back
+const lockRes = new Float32Array(GW * GH);
+const lockBox = f => { const pad = 50, cx = f.left + f.w / 2, cy = f.top + f.h / 2; return { cx, cy, rx: f.w / 2 + pad, ry: f.h / 2 + pad }; };
+function drawLocks() {
+  lockRes.fill(0);
+  for (const f of FIGS) if (f.w && isLocked(f)) {
+    const { cx, cy, rx, ry } = lockBox(f);
+    for (let j = Math.max(0, Math.floor((cy - ry) / G)); j <= Math.min(GH - 1, Math.ceil((cy + ry) / G)); j++)
+      for (let i = Math.max(0, Math.floor((cx - rx) / G)); i <= Math.min(GW - 1, Math.ceil((cx + rx) / G)); i++) {
+        const tt = Math.hypot((i * G + G / 2 - cx) / rx, (j * G + G / 2 - cy) / ry);
+        const m = tt < .7 ? 1 : tt > 1 ? 0 : smooth((1 - tt) / .3);
+        const k = j * GW + i; if (m > lockRes[k]) lockRes[k] = m;
+      }
+  }
+}
+
+function stamp(x, y, r, a0) {
+  const i0 = Math.max(0, Math.floor((x - r) / G)), i1 = Math.min(GW - 1, Math.ceil((x + r) / G));
+  const j0 = Math.max(0, Math.floor((y - r) / G)), j1 = Math.min(GH - 1, Math.ceil((y + r) / G));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const d = Math.hypot(i * G + G / 2 - x, j * G + G / 2 - y) / r;
+    if (d >= 1) continue;
+    const k = j * GW + i, a = a0 * (1 - d * d) * (1 - .94 * lockRes[k]);
+    wipedF[k] = 1 - (1 - wipedF[k]) * (1 - a);
+  }
+}
+
+/* ---------- your hands ---------- */
+// the back of a right hand, wrist at 0,0, fingers up; charcoal outline like the drawings
+const HAND = [[40,0],[45,-32],[50,-64],[53,-94],[55,-116],[59,-138],[57,-157],[48,-163],[40,-154],[36,-130],[34,-150],[32,-172],[25,-186],[15,-186],[9,-172],[8,-140],[6,-162],[3,-188],[-5,-201],[-16,-199],[-22,-185],[-23,-142],[-26,-164],[-31,-182],[-41,-185],[-49,-174],[-49,-150],[-47,-120],[-57,-112],[-74,-123],[-89,-128],[-97,-119],[-90,-104],[-71,-86],[-55,-62],[-46,-32],[-40,0]];
+function spline(pts, closed) {
+  const n = pts.length, at = i => pts[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))];
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+const HAND_FILL = spline(HAND, true), HAND_LINE = spline(HAND, false);
+const HAND_DETAIL = [
+  "M-36 -118 q 6 -5 12 0", "M-12 -126 q 6 -5 12 0", "M12 -121 q 6 -5 11 0", "M33 -110 q 5 -4 10 1",  // knuckles
+  "M-41 -170 q 4 3 9 0", "M-14 -186 q 5 3 9 0", "M13 -173 q 4 3 8 0", "M43 -150 q 3 2 7 0",       // nails
+  "M-30 -150 q 3 -2 6 0", "M-6 -160 q 3 -2 6 0", "M18 -152 q 3 -2 6 0",                           // finger creases
+  "M-20 -28 q -8 -40 -14 -84", "M6 -30 q 2 -40 4 -88", "M26 -26 q 6 -38 10 -80",                  // tendons
+];
+// where the hand touches the steam: palm and fingers (local coords, radius)
+const TOUCH = [[0, -62, 44], [-38, -150, 15], [-12, -168, 15], [15, -160, 15], [44, -136, 13], [-80, -116, 13], [-30, -105, 22], [25, -100, 22]];
+// hand size: by screen height, but never wider than a phone can hold
+const HK = () => Math.min(VH * .26, VW * .4) / 200;
+const SKIN = "#bdb09d", LINE = "#2b2d35";
+
+function armMarkup(id) {
+  return `<path class="arm" fill="${SKIN}"/>
+    <path class="armShade" fill="none" stroke="${LINE}" stroke-width="10" stroke-opacity=".08" stroke-linecap="round"/>
+    <g><path class="armL" fill="none" stroke="${LINE}" stroke-width="3.4" stroke-linecap="round"/><path class="armR" fill="none" stroke="${LINE}" stroke-width="3.4" stroke-linecap="round"/></g>
+    <g class="hand">
+      <g class="held"></g>
+      <path d="${HAND_FILL}" fill="${SKIN}"/>
+      <g><path d="${HAND_LINE}" fill="none" stroke="${LINE}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${HAND_DETAIL.map((d, i) => `<path d="${d}" fill="none" stroke="${LINE}" stroke-width="${i > 10 ? 1.6 : 2}" stroke-opacity="${i > 10 ? .3 : .75}" stroke-linecap="round"/>`).join("")}</g>
+      <g class="band"></g>
+    </g>
+    <path class="sleeve" fill="url(#terry)" stroke="#c9c1b2" stroke-width="2"/>
+    <path class="cuff" fill="#e9e2d4" stroke="#c9c1b2" stroke-width="2"/>
+    <g class="towel"></g>`;
+}
+const armR = document.getElementById("armR"), armL = document.getElementById("armL");
+armR.innerHTML = armMarkup("R"); armL.innerHTML = armMarkup("L");
+const q$ = (g, c) => g.querySelector("." + c);
+const robeFront = document.getElementById("robeFront");
+
+let robeShow = 0, robeOn = true, sleeve = 1, hasTowel = false, robeOpen = 0, robeAnim = null;
+const leftW = { x: 0, y: 0 };
+let look = 0, lookTarget = 0, towelOpen = 0, bandTop = 0, rinsed = 0, rinseSaid = false;
+const wetSpots = [];
+let held = null, heldShown = null, keyBand = false, bandShown = null, sitY = 0, sitTarget = 0, sitV = 0, sweat = 0, lastProps = "";
+const SIT = -150, PACE = 1;
+const legsEl = document.getElementById("legs"), wetEl = document.getElementById("wet");
+let legsKey = "", robeKey = null;
+// where sweat beads sit on your knees (in knee radii)
+const SWEAT = [...Array(16)].map((_, i) => [Math.sin(i * 2.4) * .8, .1 + ((i * .37) % 1) * 1.6, i % 2]);
+const propsEl = document.getElementById("props");
+// things in your right hand (hand-local: wrist at 0,0, fingers up to about -200; drawn behind the hand)
+const PHONE = `<rect x="-44" y="-262" width="88" height="160" rx="14" fill="#3b3b42" stroke="${LINE}" stroke-width="3.5"/>
+  <path d="M-34 -118 l24 -24 M-14 -116 l30 -30 M10 -114 l26 -26" stroke="${LINE}" stroke-width="1.4" opacity=".35"/>
+  <rect x="-34" y="-254" width="34" height="36" rx="9" fill="#55555d" stroke="${LINE}" stroke-width="2.5"/>
+  <circle cx="-24" cy="-244" r="6.5" fill="#15151a" stroke="${LINE}" stroke-width="2"/><circle cx="-9" cy="-228" r="6.5" fill="#15151a" stroke="${LINE}" stroke-width="2"/><circle cx="-10" cy="-246" r="2.5" fill="#f1e2a8"/>`;
+const HOSE = "M0 -170 C 50 -40, -50 120, 40 420";
+const HELD = {
+  phone: () => PHONE,
+  phoneLit: () => `<ellipse cx="0" cy="-185" rx="150" ry="170" fill="url(#phoneGlow)"/>` + PHONE,
+  towel: () => `<rect x="-74" y="-240" width="148" height="76" rx="18" fill="#f4efe6" stroke="${LINE}" stroke-width="3"/><path d="M-66 -222 q 66 10 132 0" stroke="${LINE}" stroke-width="1.6" fill="none" opacity=".4"/>
+    <rect x="-74" y="-206" width="148" height="11" fill="#d34c3a" stroke="${LINE}" stroke-width="1.6"/>`,
+  glass: () => {
+    const lvH = 108 * glassLevel, top = -150 - lvH, hw = 33 + 7 * lvH / 160;
+    return `<path d="M-40 -310 L40 -310 L33 -150 L-33 -150Z" fill="rgba(225,242,250,.35)"/>` +
+      (glassLevel > .03 ? `<path d="M${-hw} ${top} L${hw} ${top} L33 -152 L-33 -152Z" fill="rgba(110,180,212,.6)"/><path d="M${-hw + 3} ${top} L${hw - 3} ${top}" stroke="${LINE}" stroke-width="1.6" opacity=".55"/>` : "") +
+      `<path d="M-40 -310 L40 -310 L33 -150 L-33 -150Z" fill="none" stroke="${LINE}" stroke-width="3"/><path d="M-27 -296 L-23 -168" stroke="#fff" stroke-width="5" opacity=".7" stroke-linecap="round"/>`;
+  },
+  hose: () => `<path d="${HOSE}" stroke="${LINE}" stroke-width="23" fill="none"/><path d="${HOSE}" stroke="#71927e" stroke-width="15" fill="none"/>
+    <rect x="-15" y="-300" width="30" height="130" rx="9" fill="#aeb6bb" stroke="${LINE}" stroke-width="3"/><ellipse cx="0" cy="-300" rx="22" ry="9" fill="#d5dade" stroke="${LINE}" stroke-width="3"/>
+    <path d="M-15 -250 h30 M-15 -235 h30" stroke="${LINE}" stroke-width="1.5" opacity=".4"/>`,
+  ladle: () => `<rect x="-8" y="-332" width="16" height="200" rx="7" fill="#b98250" stroke="${LINE}" stroke-width="3"/><path d="M-4 -320 l2 170" stroke="${LINE}" stroke-width="1.2" opacity=".35"/>
+    <path d="M-38 -352 Q -36 -314 0 -312 Q 36 -314 38 -352 Z" fill="#c8915a" stroke="${LINE}" stroke-width="3"/><path d="M-32 -348 Q 0 -340 32 -348" stroke="rgba(110,180,212,.9)" stroke-width="5" fill="none"/>`,
+};
+const BAND = (() => {
+  let b = "";
+  for (const [y, w] of [[8, 43], [19, 45], [30, 47]]) {
+    const d = `M${-w} ${y - 6} Q0 ${y + 13} ${w} ${y - 6}`;
+    b += `<path d="${d}" fill="none" stroke="${LINE}" stroke-width="11.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e8792f" stroke-width="7" stroke-linecap="round"/>
+      <path d="M${-w * .55} ${y} Q0 ${y + 7} ${w * .25} ${y + 2}" fill="none" stroke="#ffc08f" stroke-width="2.2" stroke-linecap="round"/>`;
+  }
+  b += `<path d="M${-44} 34 q -10 8 -12 24" stroke="${LINE}" stroke-width="3" fill="none"/>
+    <g transform="translate(-34 58) rotate(-10)"><rect x="-14" y="0" width="28" height="36" rx="7" fill="#e8792f" stroke="${LINE}" stroke-width="2.5"/>
+      <circle cx="0" cy="8" r="3.6" fill="${SKIN}" stroke="${LINE}" stroke-width="1.5"/>
+      <g transform="scale(-1 1)"><text x="0" y="30" font-size="15" font-weight="700" text-anchor="middle" fill="#fff" font-family="Barlow Semi Condensed, sans-serif">7</text></g></g>`;
+  return b;
+})();
+let lockSaid = 0, glassLevel = 1, heldKey = null;
+const hv = { x: 0, y: 0 }, lv = { x: 0, y: 0 };
+let ptr = { x: 0, y: 0, in: false }, hand = { x: 0, y: 0, a: 0 }, prevTouch = null, kick = 0;
+
+function drawArm(g, elbow, wrist, k, mirror, sleeveFrac, towel) {
+  const dx = wrist.x - elbow.x, dy = wrist.y - elbow.y, len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+  const ww = 40 * k, we = 62 * k;
+  const p = (b, s, w) => [b.x + nx * w * s, b.y + ny * w * s];
+  const wl = p(wrist, -1, ww), wr = p(wrist, 1, ww), el = p(elbow, -1, we), er = p(elbow, 1, we);
+  q$(g, "arm").setAttribute("d", `M${wl} L${el} L${er} L${wr}Z`);
+  q$(g, "armL").setAttribute("d", `M${wl} Q${(wl[0] + el[0]) / 2 + nx * -6 * k} ${(wl[1] + el[1]) / 2 + ny * -6 * k} ${el}`);
+  q$(g, "armR").setAttribute("d", `M${wr} Q${(wr[0] + er[0]) / 2 + nx * 8 * k} ${(wr[1] + er[1]) / 2 + ny * 8 * k} ${er}`);
+  const sh = p({ x: wrist.x - ux * 40 * k, y: wrist.y - uy * 40 * k }, mirror ? -1 : 1, ww * .6);
+  q$(g, "armShade").setAttribute("d", `M${sh} L${p(elbow, mirror ? -1 : 1, we * .55)}`);
+  const ang = Math.atan2(uy, ux) * 180 / Math.PI + 90;
+  q$(g, "hand").setAttribute("transform", `translate(${wrist.x} ${wrist.y}) rotate(${ang}) scale(${mirror ? -k : k} ${k})`);
+  // robe sleeve, from the elbow toward the wrist
+  if (sleeveFrac > .01) {
+    const end = { x: elbow.x + dx * .86 * sleeveFrac, y: elbow.y + dy * .86 * sleeveFrac };
+    const sw = (we + (ww - we) * .86 * sleeveFrac) * 1.6, se = we * 1.7;
+    const a = p(end, -1, sw), b = p(elbow, -1, se), c = p(elbow, 1, se), d = p(end, 1, sw);
+    q$(g, "sleeve").setAttribute("d", `M${a} L${b} L${c} L${d} Q${end.x + ux * 10 * k} ${end.y + uy * 10 * k} ${a}Z`);
+    const c0 = { x: end.x - ux * 22 * k, y: end.y - uy * 22 * k };
+    q$(g, "cuff").setAttribute("d", `M${p(end, -1, sw)} L${p(c0, -1, sw)} L${p(c0, 1, sw)} L${p(end, 1, sw)}Z`);
+    q$(g, "sleeve").style.display = q$(g, "cuff").style.display = "";
+  } else q$(g, "sleeve").style.display = q$(g, "cuff").style.display = "none";
+  // a towel over the forearm
+  if (towel) {
+    const m = { x: elbow.x + dx * .45, y: elbow.y + dy * .45 }, t1 = p(m, -1, we * 1.25), t2 = p(m, 1, we * 1.25);
+    q$(g, "towel").innerHTML = `<path d="M${t1} L${t2} L${t2[0] + 10 * k} ${t2[1] + 150 * k} L${t1[0] - 6 * k} ${t1[1] + 170 * k}Z" fill="#f4efe6" stroke="#cfc6b6" stroke-width="2"/>
+      <path d="M${t1[0] - 4 * k} ${t1[1] + 140 * k} L${t2[0] + 8 * k} ${t2[1] + 122 * k}" stroke="#d34c3a" stroke-width="${7 * k}"/>`;
+  } else q$(g, "towel").innerHTML = "";
+}
+
+function updateHands(dt) {
+  const k = HK();
+  const breath = Math.sin(performance.now() / 900) * 3;
+  const swing = Math.sin(phase) * Math.min(1, Math.abs(vel) / 6);
+  // right hand follows you (the pointer), with a little weight
+  const following = ptr.in && !leaving && !(busy() && !curPose);
+  let tx = following ? ptr.x : VW * .66 + swing * VW * .03, ty = following ? ptr.y : VH * .8 + Math.abs(swing) * VH * .03;
+  const pose = curPose;
+  if (pose) { tx = pose.r[0]; ty = pose.r[1]; }
+  const ease = 1 - Math.pow(1 - .38, dt);
+  const e = pose ? 1 - Math.pow(1 - .2, dt) : ease;
+  hv.x = (tx - hand.x) * e; hand.x += hv.x; hand.y += (ty - hand.y) * e;
+  const elbowR = { x: VW * .78 + (hand.x - VW * .5) * .35, y: VH * 1.28 + (bob - eyeY) * S * .5 };
+  // put the palm (not the wrist) under the pointer
+  let ang = Math.atan2(hand.y - elbowR.y, hand.x - elbowR.x) + Math.PI / 2;
+  ang += kick; kick *= Math.pow(.85, dt);
+  if (pose && pose.ra) ang += pose.ra;
+  ang += Math.max(-.15, Math.min(.15, hv.x * .004));
+  const off = 62 * k;
+  const wristR = { x: hand.x - Math.sin(ang) * off, y: hand.y + Math.cos(ang) * off };
+  drawArm(armR, elbowR, wristR, k, false, sleeve, false);
+  hand.a = ang;
+  // left hand rests low, swinging as you walk
+  const elbowL = { x: VW * .1, y: VH * 1.32 + (bob - eyeY) * S * .5 };
+  const seated = Math.max(0, Math.min(1.1, sitY / SIT));
+  const kw = Math.min(VW * .12, VH * .17), ky = VH * .7 + (1 - Math.min(1, seated)) * VH * .55;
+  const kneeL = [VW * .5 - kw * .78, ky], kneeR = [VW * .5 + kw * .78, ky];
+  drawLegs(seated, kneeL, kneeR, kw);
+  const wristL = seated > .6 ? { x: kneeL[0] - kw * .05, y: ky + kw * 1.75 } : { x: VW * .17 + swing * VW * .03, y: VH * .99 - swing * VH * .05 + breath };
+  { const tl = pose ? { x: pose.l[0], y: pose.l[1] } : wristL; leftW.x += (tl.x - leftW.x) * e; leftW.y += (tl.y - leftW.y) * e; }
+  wristL.x = leftW.x; wristL.y = leftW.y;
+  drawArm(armL, elbowL, wristL, k, true, sleeve, hasTowel);
+  const hk = held === "glass" ? "glass" + glassLevel.toFixed(2) : held;
+  if (hk !== heldKey) { heldKey = hk; q$(armR, "held").innerHTML = held ? HELD[held]() : ""; }
+  if (keyBand !== bandShown) { bandShown = keyBand; q$(armL, "band").innerHTML = keyBand ? BAND : ""; }
+  let pr = (pose && pose.props) || "";
+  if (pr !== lastProps) { lastProps = pr; propsEl.innerHTML = pr; }
+  // robe front at the bottom of your view
+  // the robe front at the bottom of your view, pulled open and down as it comes off
+  const rk = robeOpen < .99 && robeShow > .01 ? robeOpen.toFixed(3) + robeShow.toFixed(3) + VW + "x" + VH : "";
+  if (rk === robeKey) return k;
+  robeKey = rk;
+  if (rk) {
+    const ox = robeOpen * VW * .4, oy = robeOpen * robeOpen * VH * .4 + (1 - robeShow) * VH * .32;
+    const side = (m) => {   // m = 1 left, -1 right (mirrored)
+      const X = x => m > 0 ? x : VW - x;
+      const panel = `M${X(-20)} ${VH + 20} L${X(-20)} ${VH * .8} C${X(VW * .12)} ${VH * .81} ${X(VW * .3)} ${VH * .87} ${X(VW * .43)} ${VH * .9} L${X(VW * .475)} ${VH + 20}Z`;
+      const collar = `M${X(-30)} ${VH * .8} C${X(VW * .12)} ${VH * .81} ${X(VW * .3)} ${VH * .87} ${X(VW * .43)} ${VH * .9} L${X(VW * .475)} ${VH + 40}`;
+      const fold = `M${X(VW * .16)} ${VH + 20} Q${X(VW * .2)} ${VH * .93} ${X(VW * .27)} ${VH * .88}`;
+      return `<g transform="translate(${-m * ox} ${oy}) rotate(${-m * robeOpen * 16} ${X(0)} ${VH})">
+        <path d="${panel}" fill="url(#terry)" stroke="#c9c1b2" stroke-width="2.5"/>
+        <path d="${fold}" stroke="#ddd5c6" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="${collar}" stroke="#c9c1b2" stroke-width="${VW * .026 + 4}" fill="none" stroke-linecap="round"/>
+        <path d="${collar}" stroke="#efe9de" stroke-width="${VW * .026}" fill="none" stroke-linecap="round"/>
+        <path d="${collar}" stroke="#ffffff" stroke-width="${VW * .008}" stroke-opacity=".7" fill="none" transform="translate(0 ${-VW * .008})"/></g>`;
+    };
+    robeFront.innerHTML = side(1) + side(-1);
+  } else robeFront.innerHTML = "";
+  return k;
+}
+
+// your own knees, at the bottom of the view when you sit
+// the seat band along the bottom of the view; y on the band's top edge at screen x
+const bandY = (x, top, kw) => { const t = (x + 10) / (VW + 20), A = top + kw * .1, Cc = top - kw * .12; return (1 - t) * (1 - t) * A + 2 * t * (1 - t) * Cc + t * t * A; };
+function drawLegs(seated, kL, kR, kw) {
+  const n = Math.floor(sweat * SWEAT.length);
+  const show = seated > .02 || look > .02;
+  const key = !show ? "" : [seated.toFixed(3), kL[1].toFixed(1), n, benchDown ? 1 : 0, towelOpen.toFixed(2), look.toFixed(2), curRoom, VW].join();
+  if (key === legsKey) return; legsKey = key;
+  if (!key) { legsEl.innerHTML = ""; return; }
+  const H = VH + 30, ky = kL[1];
+  const standTop = VH * (1.06 - .3 * look), seatTop = ky + kw * .42;
+  const top = seated > .02 ? standTop + (seatTop - standTop) * Math.min(1, seated * 1.4) : standTop;
+  bandTop = top;
+  // what you're sitting on
+  const [seat, seam, lite] = curRoom === 3 ? ["#5d8580", "#2f4c48", "#8fb5ae"] : curRoom === 5 ? ["#ece5d8", "#c4b8a4", "#fbf8f2"] : ["#d6a46c", "#8a5a33", "#ecc394"];
+  let fill = `<path d="M-10 ${H} L-10 ${top + kw * .1} Q${VW * .5} ${top - kw * .12} ${VW + 10} ${top + kw * .1} L${VW + 10} ${H}Z" fill="${seat}"/>`;
+  const rowY = i => top + kw * .1 + (H - top) * Math.pow(i / 5, 1.25);   // nearer rows are wider apart
+  fill += `<path d="M-10 ${top + kw * .1 + 5} Q${VW * .5} ${top - kw * .12 + 5} ${VW + 10} ${top + kw * .1 + 5}" stroke="${lite}" stroke-width="6" fill="none" opacity=".8"/>`;
+  for (let i = 1; i < 5; i++) {
+    const y = rowY(i), bow = kw * .1 * (1 - i / 5);
+    fill += `<path d="M-10 ${y} Q${VW * .5} ${y - bow} ${VW + 10} ${y}" stroke="${seam}" stroke-width="${2 + i * 1.3}" fill="none" opacity=".7"/>` +
+      `<path d="M-10 ${y + 3 + i} Q${VW * .5} ${y + 3 + i - bow} ${VW + 10} ${y + 3 + i}" stroke="${lite}" stroke-width="2" fill="none" opacity=".55"/>`;
+  }
+  if (curRoom === 3) for (let i = 0; i <= 10; i++) { const x = VW * (i / 10); fill += `<path d="M${x} ${bandY(x, top, kw)} L${x + (x - VW / 2) * 1.4} ${H}" stroke="${seam}" stroke-width="2.5" opacity=".6"/>`; }
+  // your towel, unfolding from the middle
+  if (benchDown && towelOpen > .01) {
+    // the towel lies from the bench edge toward you, opening sideways from the middle
+    const hw = towelOpen * kw * 2.4, x0 = VW / 2 - hw, x1 = VW / 2 + hw, t0 = bandY(x0, top, kw) + 6, t1 = bandY(x1, top, kw) + 6;
+    const tm = top - kw * .1, b0 = x0 - kw * .5 * towelOpen, b1 = x1 + kw * .5 * towelOpen;
+    fill += `<path d="M${b0} ${H} L${x0} ${t0} Q${VW * .5} ${tm} ${x1} ${t1} L${b1} ${H}Z" fill="url(#terry)" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M${x0 + 10} ${t0 + 8} Q${VW * .5} ${tm + 8} ${x1 - 10} ${t1 + 8}" stroke="${LINE}" stroke-width="1.2" fill="none" opacity=".35"/>`;
+    for (const [f, w] of [[.22, .1], [.3, .035]]) {
+      const ya = t0 + (H - t0) * f, yb = t1 + (H - t1) * f, xa = x0 + (b0 - x0) * f, xb = x1 + (b1 - x1) * f;
+      fill += `<path d="M${xa} ${ya} Q${VW * .5} ${tm + (H - tm) * f} ${xb} ${yb}" stroke="#d34c3a" stroke-width="${kw * w}" fill="none"/>`;
+    }
+  }
+  fill += `<path d="M-10 ${top + kw * .1} Q${VW * .5} ${top - kw * .12} ${VW + 10} ${top + kw * .1}" fill="none" stroke="${LINE}" stroke-width="2.5"/>`;
+  let line = "", detail = "";
+  if (seated < .02) { legsEl.innerHTML = fill; return; }
+  for (const [k, side] of [[kL, -1], [kR, 1]]) {
+    const kx = k[0], l = kx - kw / 2, r = kx + kw / 2;
+    const b0 = side < 0 ? VW * .5 - kw * 2.2 : VW * .5 + kw * .04, b1 = side < 0 ? VW * .5 - kw * .04 : VW * .5 + kw * 2.2;
+    // a long thigh running away from you, ending in a knee
+    const d = `M${b0} ${H} C${b0 + (l - b0) * .35} ${H - (H - ky) * .55} ${l - kw * .08} ${ky + kw * .7} ${l} ${ky + kw * .2}
+      Q${l + kw * .02} ${ky - kw * .2} ${kx} ${ky - kw * .24} Q${r - kw * .02} ${ky - kw * .2} ${r} ${ky + kw * .2}
+      C${r + kw * .08} ${ky + kw * .7} ${b1 - (b1 - r) * .35} ${H - (H - ky) * .55} ${b1} ${H}`;
+    fill += `<path d="${d}Z" fill="${SKIN}"/>`;
+    line += `<path d="${d}" fill="none" stroke="${LINE}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    detail += `<ellipse cx="${kx}" cy="${ky + kw * .1}" rx="${kw * .2}" ry="${kw * .15}" fill="none" stroke="${LINE}" stroke-width="1.8" opacity=".45"/>
+      <path d="M${kx - side * kw * .3} ${ky + kw * .45} Q${kx - side * kw * .45} ${ky + kw * 1.4} ${kx - side * kw * .75} ${H}" stroke="${LINE}" stroke-width="1.5" fill="none" opacity=".25"/>
+      <path d="M${kx + side * kw * .1} ${ky + kw * .7} q ${side * kw * .1} ${kw * .9} ${side * kw * .35} ${kw * 2}" stroke="${LINE}" stroke-width="1.2" fill="none" opacity=".2"/>`;
+    for (let i = 0; i < n; i++) {
+      const [sx, sy, big] = SWEAT[i], x = kx + sx * kw * .45 * -side, y = ky + sy * kw * .7, rr = (big ? 5.5 : 3.5) * VH / 900;
+      detail += `<path d="M${x} ${y - rr * 1.6} Q${x + rr} ${y - rr * .2} ${x} ${y + rr} Q${x - rr} ${y - rr * .2} ${x} ${y - rr * 1.6}Z" fill="rgba(240,248,255,.8)" stroke="${LINE}" stroke-width=".9" stroke-opacity=".55"/><circle cx="${x - rr * .3}" cy="${y - rr * .2}" r="${rr * .3}" fill="#fff"/>`;
+    }
+  }
+  legsEl.innerHTML = fill + line + detail;
+}
+
+// palm and fingers clear the steam along the path the hand moved
+function handWipe(k) {
+  const pts = TOUCH.map(([lx, ly, r]) => {
+    const ox = lx * k, oy = (ly + 62) * k;   // relative to the palm point under the pointer
+    const c = Math.cos(hand.a), s = Math.sin(hand.a);
+    return { x: hand.x + ox * c - oy * s, y: hand.y + ox * s + oy * c, r: r * k };
+  });
+  if (prevTouch && entered && !(act && act.noWipe) && (ptr.in || busy())) {
+    const move = Math.hypot(pts[0].x - prevTouch[0].x, pts[0].y - prevTouch[0].y);
+    if (move > .6) {
+      const steps = Math.min(12, Math.ceil(move / 10));
+      for (let s = 1; s <= steps; s++) {
+        const t = s / steps;
+        pts.forEach((p, i) => {
+          const sx = prevTouch[i].x + (p.x - prevTouch[i].x) * t, sy = prevTouch[i].y + (p.y - prevTouch[i].y) * t;
+          stamp(sx / S + cam, sy / S - bob, p.r / S * 1.15, i === 0 ? .5 : .42);
+        });
+      }
+      wiped += move;
+      const wx = pts[0].x / S + cam, wy = pts[0].y / S - bob, now = performance.now();
+      if (!busy() && now - lockSaid > 7000) for (const f of FIGS) if (f.w && isLocked(f) && wx > f.left - 30 && wx < f.left + f.w + 30 && wy > f.top && wy < f.base) {
+        lockSaid = now; const n = f.needs - seenCount();
+        say("Not yet.", `Find ${n} more ${n > 1 ? "people" : "person"} first.`, 3400); break;
+      }
+    }
+  }
+  prevTouch = pts;
+}
+
+/* ---------- input ---------- */
+let wiped = 0, entered = false, leaving = false, autoTo = null;
+const hint = document.getElementById("hint");
+let hintTimer;
+function say(main, sub = "", ms = 0) {
+  sub = sub || "";
+  hint.innerHTML = main + (sub ? `<small>${sub}</small>` : "");
+  hint.style.opacity = 1;
+  clearTimeout(hintTimer);
+  if (ms) hintTimer = setTimeout(() => hint.style.opacity = 0, ms);
+}
+const onButton = e => e.target.closest && e.target.closest("button,a");
+addEventListener("pointermove", e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true; });
+document.addEventListener("pointerleave", () => { ptr.in = false; });
+// lying with your eyes closed: any click, scroll or key opens them
+function wakeUp() { if (act && act.wake && act.state === "play") { act.finish = true; return true; } return false; }
+addEventListener("pointerdown", e => {
+  ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true; ptr.down = true;
+  if (wakeUp()) return;
+  if (!entered || leaving || busy() || onButton(e)) return;
+  const sp = spotAt(e.clientX / S + cam, e.clientY / S - bob);
+  if (sp) { setHot(null); sp.go(); }
+});
+const release = () => { ptr.down = false; };
+addEventListener("pointerup", release);
+addEventListener("pointercancel", release);
+
+const keys = {};
+let hold = 0, wheelBudget = 0;
+addEventListener("keydown", e => {
+  if (!entered) { if (e.key === "Enter" || e.key === " ") openDoor(); return; }
+  if (intro && e.key === "Escape") { skipIntro(); return; }
+  if (wakeUp()) return;
+  const k = e.key.toLowerCase();
+  if (["arrowright", "arrowleft", "d", "a"].includes(k)) { keys[k] = true; e.preventDefault(); }
+});
+addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+addEventListener("wheel", e => {
+  if (!entered) return;
+  e.preventDefault();
+  if (wakeUp()) return;
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  wheelBudget = Math.max(-900, Math.min(900, wheelBudget + d * (e.deltaMode ? 30 : 1)));
+}, { passive: false });
+for (const [id, dir] of [["left", -1], ["right", 1]]) {
+  const b = document.getElementById(id);
+  b.addEventListener("pointerdown", e => { e.preventDefault(); hold = dir; });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => { hold = 0; });
+}
+document.getElementById("exitBtn").addEventListener("click", startExit);
+
+/* ---------- things you do: small scenes played with your hands, one after another ---------- */
+let sleeveTarget = 1;
+const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+const smooth = t => t * t * (3 - 2 * t);
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const once = (a, key, p, at, fn) => { if (p >= at && !a[key]) { a[key] = 1; fn(); } };
+const scr = (wx, wy) => [(wx - cam) * S, (wy + bob) * S];
+const clampCam = x => Math.max(CAM_MIN, Math.min(camMax(), x));
+const clearAround = (x, y, r) => { stamp(x, y, r, .95); stamp(x, y, r * .7, .95); };
+// a scene starts from where your hands are and hands back to where your pointer is: no jumps at either end
+const homeR = () => ptr.in && !leaving ? [ptr.x, ptr.y] : [VW * .66, VH * .78];
+const R0 = () => !act || !act.h0 ? [VW * .66, VH * .78] : act.p < .5 ? act.h0 : homeR();
+const L0 = () => act && act.l0 ? act.l0 : [VW * .17, VH * .99];
+// the collar of the robe, and where it ends up pulled open
+const RC = () => [VW * .56, VH * .84], LC = () => [VW * .44, VH * .86], RO = () => [VW * .78, VH * 1.04], LO = () => [VW * .22, VH * 1.06];
+let queue = [], act = null, curPose = null, showerBoost = 0, benchDown = false, hgFlip = 0;
+const busy = () => !!act || queue.length > 0;
+const play = (...acts) => queue.push(...acts);
+const scene = document.getElementById("scene"), veil = document.getElementById("veil");
+const lids = document.querySelectorAll("#lids i");
+
+// returns where to walk to first, or null while a scene plays
+function runActs(t) {
+  curPose = null;
+  if (!act && queue.length) { act = Object.assign({}, queue.shift()); act.state = "travel"; }
+  if (!act) return null;
+  if (act.state === "travel") {
+    const target = act.cam ? act.cam() : cam;
+    if (Math.abs(target - cam) > 1100 && !act.veil && !leaving) {
+      act.veil = 1; veil.classList.add("on");
+      setTimeout(() => { cam = target; vel = 0; applyCamera(); }, 600);
+      setTimeout(() => veil.classList.remove("on"), 750);
+    }
+    if (act.veil === 1) { if (Math.abs(target - cam) > 2) return null; act.veil = 2; }
+    if (Math.abs(target - cam) > 2) return target;
+    act.state = "play"; act.t0 = t; act.h0 = [hand.x, hand.y]; act.l0 = [leftW.x, leftW.y]; act.p = 0;
+    if (act.say) say(act.say[0], act.say[1] || "", act.sayMs || 0);
+    act.start && act.start(act);
+  }
+  const p = act.finish ? 1 : Math.min(1, (t - act.t0) / (act.dur * PACE));
+  act.p = p;
+  curPose = act.pose ? act.pose(p, act) : null;
+  if (p >= 1) {
+    const a = act; act = null;
+    if (!queue.length && !a.keepSay) { clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.style.opacity = 0, 2600); }
+    a.end && a.end(a);
+  }
+  return null;
+}
+
+function lockerDoor(open) {
+  lockerDoorEl.style.transform = open ? "perspective(900px) rotateY(-75deg)" : "none";
+  if (open) noise(.2, "bandpass", 1600, .12, .01); else setTimeout(() => noise(.1, "lowpass", 500, .4, .002), 420);
+}
+const lockerMid = () => scr(LOCKER.x + 44, LOCKER.y + 90);
+const onScreen = (x, m = .1) => x > cam + viewW() * m && x < cam + viewW() * (1 - m);
+const LOCKER_CAM = () => onScreen(400) ? cam : clampCam(400 - viewW() * .45);
+const ROBE_CAM = () => onScreen(HOOK_FREE.x) ? cam : clampCam(HOOK_FREE.x - viewW() * .62);
+const buzz = () => { noise(.13, "lowpass", 160, .6, .002); kick = .07; };
+const gulp = () => noise(.09, "lowpass", 280, .5, .01);
+
+const actPhoneIn = {
+  cam: LOCKER_CAM, dur: 2600,
+  say: ["Phone in the locker.", "No phones in here."],
+  start() { held = "phone"; },
+  pose(p, a) {
+    let r = mix(R0(), [VW * .52, VH * .6], smooth(seg(p, 0, .15)));
+    r = mix(r, lockerMid(), smooth(seg(p, .3, .5)));
+    r = mix(r, R0(), smooth(seg(p, .6, .78)));
+    const l = mix(L0(), [VW * .3, VH * .72], smooth(seg(p, .76, .86)) * (1 - smooth(seg(p, .95, 1))));
+    once(a, "o", p, .18, () => lockerDoor(true));
+    once(a, "in", p, .5, () => { held = null; lockerPhone.style.opacity = 1; noise(.08, "bandpass", 2200, .2, .002); });
+    once(a, "c", p, .6, () => lockerDoor(false));
+    once(a, "k", p, .76, () => { keyBand = true; noise(.06, "highpass", 4000, .25, .001); });
+    return { r, l };
+  },
+};
+const actRobeOff = {
+  cam: ROBE_CAM, dur: 2300,
+  say: ["Robe on the hook."],
+  pose(p, a) {
+    const x = smooth(seg(p, 0, .3)), y = smooth(seg(p, .3, .7)), z = smooth(seg(p, .72, 1));
+    robeShow = x; robeOpen = y; sleeve = sleeveTarget = 1 - y;
+    once(a, "sw", p, .32, () => noise(.7, "bandpass", 1500, .22, .12));
+    once(a, "fl", p, .62, () => flyRobe(true));
+    return { r: mix(mix(mix(R0(), RC(), x), RO(), y), R0(), z), l: mix(mix(mix(L0(), LC(), x), LO(), y), L0(), z) };
+  },
+  end() { robeOn = false; robeOpen = 1; robeShow = 0; },
+};
+const actRobeOn = {
+  cam: ROBE_CAM, dur: 2300,
+  say: ["Robe back on."],
+  start() { hasTowel = false; flyRobe(false); },
+  pose(p, a) {
+    const x = smooth(seg(p, 0, .3)), y = smooth(seg(p, .2, .7)), z = smooth(seg(p, .75, 1));
+    robeShow = Math.min(smooth(seg(p, .05, .25)), 1 - smooth(seg(p, .78, 1)));
+    robeOpen = 1 - y; sleeve = sleeveTarget = y;
+    once(a, "tug", p, .68, () => { kick = .05; noise(.2, "lowpass", 900, .18, .01); });
+    once(a, "sw", p, .35, () => noise(.7, "bandpass", 1500, .22, .12));
+    return { r: mix(mix(mix(R0(), RO(), x), RC(), y), R0(), z), l: mix(mix(mix(L0(), LO(), x), LC(), y), L0(), z) };
+  },
+  end() { robeOn = true; robeOpen = 0; robeShow = 0; },
+};
+function showerFX(on, cold) {
+  const el = document.getElementById("shower");
+  el.classList.toggle("cold", !!cold); el.classList.toggle("on", on);
+  showerBoost = on ? .4 : 0;
+}
+const actTowel = {
+  dur: 1300,
+  pose(p, a) {
+    let r = mix(R0(), scr(440, 728), smooth(seg(p, 0, .38)));
+    r = mix(r, [VW * .3, VH * .9], smooth(seg(p, .45, .72)));
+    r = mix(r, R0(), smooth(seg(p, .82, 1)));
+    once(a, "g", p, .4, () => { towelEl.classList.add("hidden"); held = "towel"; noise(.25, "lowpass", 1400, .14, .03); });
+
+    return { r, l: mix(L0(), [VW * .22, VH * .92], smooth(seg(p, .5, .7)) * (1 - smooth(seg(p, .85, 1)))) };
+  },
+};
+const WASH_CAM = () => onScreen(27, .08) ? cam : clampCam(27 - viewW() * .3);
+const actWash = {
+  cam: WASH_CAM, dur: 2800,
+  say: ["Shower first.", "Everyone washes before the sauna."],
+  start() { showerFX(true, false); noise(.15, "bandpass", 900, .2, .004); },
+  pose(p, a) {
+    const el = performance.now() - a.t0, w = Math.sin(el / 230), v = Math.cos(el / 280);
+    const inn = smooth(seg(p, 0, .15)) * (1 - smooth(seg(p, .85, 1)));
+    once(a, "off", p, .85, () => showerFX(false));
+    return { r: mix(R0(), [VW * (.57 + w * .05), VH * (.7 + v * .04)], inn), l: mix(L0(), [VW * (.42 - w * .05), VH * (.76 - v * .04)], inn) };
+  },
+};
+// dry off with the towel, then carry it over your arm to sit on
+const actDry = {
+  dur: 3400,
+  say: ["Dry off well.", "Dry skin sweats sooner."],
+  start() { held = "towel"; hasTowel = false; },
+  pose(p, a) {
+    const el = performance.now() - a.t0;
+    // 1: rub down the left forearm
+    const arm = smooth(seg(p, 0, .1)) * (1 - smooth(seg(p, .36, .44)));
+    const st = .5 + .5 * Math.sin(el / 190);
+    let r = mix(R0(), [VW * (.29 + .17 * st), VH * (.83 - .05 * st)], arm);
+    let l = mix(L0(), [VW * .4, VH * .9], arm);
+    // 2: the towel comes up over your face
+    const up = smooth(seg(p, .4, .52)) * (1 - smooth(seg(p, .7, .8)));
+    const sw = Math.sin(el / 140) * VW * .035 * up, top = VH * (1.12 - .86 * up);
+    r = mix(r, [VW * .79 + sw, top + VH * .05], up); l = mix(l, [VW * .21 + sw, top + VH * .05], up);
+    // 3: fold it over your arm
+    const dn = smooth(seg(p, .78, .9)) * (1 - smooth(seg(p, .92, 1)));
+    r = mix(r, [VW * .27, VH * .97], dn); l = mix(l, [VW * .2, VH * .95], dn);
+    if (p < .9) held = up > .05 ? null : "towel";
+    once(a, "d", p, .9, () => { held = null; hasTowel = true; noise(.25, "lowpass", 1400, .12, .03); });
+    for (const at of [.08, .22, .5, .62]) once(a, "s" + at, p, at, () => noise(.45, "lowpass", 1600, .1, .1));
+    const T = (x, y) => `${(x * VW + sw).toFixed(1)} ${(top + y * VH).toFixed(1)}`;
+    const props = up > .02 ? `<path d="M${T(.2, 0)} Q${T(.5, .09)} ${T(.8, 0)} C${T(.86, .3)} ${T(.9, .7)} ${T(.92, 1.3)} L${T(.08, 1.3)} C${T(.1, .7)} ${T(.14, .3)} ${T(.2, 0)}Z" fill="url(#terry)" stroke="#c9c1b2" stroke-width="3"/>
+      <path d="M${T(.205, .07)} Q${T(.5, .16)} ${T(.795, .07)}" stroke="#d34c3a" stroke-width="${(VH * .028).toFixed(1)}" fill="none"/>
+      <path d="M${T(.3, .25)} Q${T(.5, .3)} ${T(.7, .25)} M${T(.25, .45)} Q${T(.5, .5)} ${T(.75, .45)}" stroke="#ddd5c6" stroke-width="3" fill="none"/>` : "";
+    return { r, l, props };
+  },
+};
+const actGo = { dur: 10, start() { intro = false; skipBtn.classList.remove("on"); }, keepSay: true, sayMs: 6500, say: ["Scroll or use ← → to walk.", "Your hand wipes the steam. Click the orange circles."] };
+
+// --- in the sauna
+const SAUNA_CAM = () => clampCam(2075 - viewW() * .55);
+const actSpread = {
+  dur: 1700,
+  start() { hasTowel = false; held = "towel"; lookTarget = 1; towelOpen = 0; },
+  pose(p, a) {
+    const down = smooth(seg(p, 0, .3)), spread = smooth(seg(p, .35, .72)), back = smooth(seg(p, .78, 1));
+    let r = mix(R0(), [VW * .56, VH * .94], down), l = mix(L0(), [VW * .44, VH * .96], down);
+    r = mix(r, [VW * .86, VH * 1.0], spread); l = mix(l, [VW * .14, VH * 1.02], spread);
+    once(a, "d", p, .35, () => { held = null; benchDown = true; noise(.5, "lowpass", 1200, .18, .06); });
+    if (p > .35) towelOpen = spread;
+    return { r: mix(r, R0(), back), l: mix(l, L0(), back) };
+  },
+};
+const actHourglass = {
+  dur: 1300,
+  say: ["The sand starts running."], sayMs: 2000,
+  pose(p, a) {
+    const r = mix(mix(R0(), scr(1985, 612), smooth(seg(p, 0, .38))), R0(), smooth(seg(p, .64, 1)));
+    once(a, "c", p, .05, () => clearAround(1985, 600, 100));
+    once(a, "f", p, .42, () => { hgFlip += 180; hourglassEl.style.transform = `rotate(${hgFlip}deg)`; noise(.12, "lowpass", 900, .22, .003); });
+    return { r, l: L0(), ra: smooth(seg(p, .4, .56)) * 1.1 * (1 - smooth(seg(p, .62, .8))) };
+  },
+};
+const creak = () => { noise(.35, "bandpass", 260, .45, .03); setTimeout(() => noise(.2, "bandpass", 340, .25, .02), 180); };
+const exhale = () => noise(1.6, "bandpass", 700, .12, .5);
+const actSit = (say) => ({
+  dur: 1700, say, sayMs: 3000,
+  pose(p, a) {
+    // hands down onto the bench beside you, lower yourself, then let them rest
+    const down = smooth(seg(p, 0, .3)) * (1 - smooth(seg(p, .6, .9)));
+    once(a, "s", p, .22, () => { sitTarget = SIT; lookTarget = 0; creak(); });
+    once(a, "e", p, .6, exhale);
+    return { r: mix(R0(), [VW * .8, VH * .98], down), l: mix(L0(), [VW * .2, VH * .98], down) };
+  },
+});
+const pause = (dur, say) => ({ dur, say, pose: () => null });
+// --- pool hall: drink
+const actDrink = {
+  dur: 2200,
+  pose(p, a) {
+    const g = scr(6238, 668);
+    let r = mix(R0(), g, smooth(seg(p, 0, .24)));
+    r = mix(r, [VW * .5, VH * 1.02], smooth(seg(p, .32, .5)));
+    r = mix(r, g, smooth(seg(p, .72, .86)));
+    r = mix(r, R0(), smooth(seg(p, .9, 1)));
+    once(a, "c", p, .02, () => clearAround(6230, 670, 80));
+    once(a, "t", p, .25, () => { held = "glass"; glassLevel = 1; glassEl.style.opacity = 0; noise(.05, "highpass", 3000, .15, .001); });
+    once(a, "g1", p, .54, gulp); once(a, "g2", p, .61, gulp); once(a, "g3", p, .68, gulp);
+    once(a, "b", p, .86, () => { held = null; glassEl.style.opacity = 1; noise(.05, "highpass", 3000, .15, .001); });
+    const tilt = smooth(seg(p, .44, .54)) * (1 - smooth(seg(p, .68, .76)));
+    glassLevel = 1 - .8 * seg(p, .5, .7);
+    return { r, l: L0(), ra: -tilt * .8 };
+  },
+};
+// --- rest room
+const actShh = {
+  dur: 2000,
+  say: ["Quiet in here."],
+  pose(p) {
+    const inn = smooth(seg(p, 0, .25)) * (1 - smooth(seg(p, .8, 1)));
+    return { r: mix(R0(), [VW * .5, VH * .86], inn), l: L0() };
+  },
+};
+const actRest = {
+  dur: 6e5, wake: true,
+  pose(p, a) {
+    const el = performance.now() - a.t0;
+    once(a, "shut", el, 200, () => document.getElementById("lids").classList.add("shut"));
+    once(a, "say", el, 1900, () => say("Click to open your eyes.", "", 2600));
+    return { r: [VW * .64, VH * .98], l: L0() };
+  },
+  end() { document.getElementById("lids").classList.remove("shut"); say("Scroll to get up.", "", 2400); },
+};
+const actPour = {
+  dur: 1500, say: ["Hot!", "Breathe through your nose."], sayMs: 2200,
+  start() { held = "ladle"; },
+  pose(p, a) {
+    const r = mix(mix(R0(), scr(2190, 596), smooth(seg(p, 0, .35))), R0(), smooth(seg(p, .65, 1)));
+    once(a, "w", p, .4, () => aufguss(true));
+    once(a, "x", p, .9, () => { held = null; });
+    return { r, l: L0(), ra: -smooth(seg(p, .3, .42)) * .8 * (1 - smooth(seg(p, .52, .68))) };
+  },
+};
+// press and hold: cold water for as long as you hold
+const actShowerHold = {
+  cam: () => clampCam(2475 - viewW() / 2), dur: 6e5, say: ["Cold! Keep holding…"],
+  start() { getUp(); showerFX(true, true); },
+  pose(p, a) {
+    if (!ptr.down) { a.finish = true; showerFX(false); }
+    const el = performance.now() - a.t0, w = Math.sin(el / 210), v = Math.cos(el / 260), inn = smooth(Math.min(1, el / 400));
+    sweat = 0;
+    return { r: mix(R0(), [VW * (.57 + w * .05), VH * (.68 + v * .04)], inn), l: mix(L0(), [VW * (.41 - w * .05), VH * (.74 - v * .04)], inn), shake: Math.min(1.6, el / 1500) * inn };
+  },
+  end(a) {
+    showerFX(false);
+    const sec = (performance.now() - a.t0) / 1000;
+    say(sec > 3 ? "Brrr!" : "Quick and cold.", sec > 3 ? "" : "Hold longer if you dare.", 2200);
+  },
+};
+// press and hold: you look down at the tiles and rinse them; let go and you sit
+const actRinseHold = {
+  dur: 6e5, noWipe: true, say: ["Rinse the tiles.", "Let go to sit down."],
+  start() { getUp(); held = "hose"; lookTarget = 1; rinsed = 0; },
+  pose(p, a) {
+    if (!ptr.down) a.finish = true;
+    const now = performance.now(), inn = smooth(Math.min(1, (now - a.t0) / 300));
+    const ax = Math.max(VW * .08, Math.min(VW * .92, ptr.x)), ay = Math.max(bandTop + VH * .05, Math.min(VH * .95, ptr.y));
+    const r = mix(R0(), [Math.min(VW * .93, ax + VW * .12), VH * .97], inn);
+    let props = "";
+    showerBoost = 0;
+    if (inn > .9) {
+      const k = HK(), c = Math.cos(hand.a), sn = Math.sin(hand.a), tx = hand.x + 238 * k * sn, ty = hand.y - 238 * k * c;
+      for (let i = 0; i < 4; i++) {
+        const ex = ax + (i - 1.5) * 11 + Math.sin(now / 60 + i) * 6, ey = ay + (i % 3 - 1) * 5;
+        props += `<path d="M${tx} ${ty} Q${(tx + ex) / 2} ${Math.min(ty, ey) - 30} ${ex} ${ey}" stroke="rgba(95,150,190,.9)" stroke-width="${2.5 + (i % 2) * 2}" fill="none" stroke-dasharray="16 14" stroke-dashoffset="${(-(now * .5 + i * 9) % 30).toFixed(1)}" stroke-linecap="round"/>`;
+      }
+      for (let i = 0; i < 5; i++) { const t = ((now / 300 + i / 5) % 1), dx = (i - 2) * 42 * t; props += `<circle cx="${ax + dx}" cy="${ay - 30 * t + 40 * t * t}" r="${3 * (1 - t) + 1}" fill="rgba(200,230,245,${(.9 * (1 - t)).toFixed(2)})"/>`; }
+      const last = wetSpots[wetSpots.length - 1], wy = ay - bandTop;
+      if (!last || Math.hypot(last.x * VW - ax, last.y - wy) > 16) {
+        const w = { x: ax / VW, y: wy, r: (14 + Math.random() * 16) * VH / 900, a: 1 };
+        w.el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        w.el.innerHTML = `<ellipse cx="${ax}" cy="${wy}" rx="${w.r * 1.6}" ry="${w.r * .55}" fill="rgba(20,45,50,.32)"/><ellipse cx="${ax - w.r * .4}" cy="${wy - w.r * .12}" rx="${w.r * .5}" ry="${w.r * .12}" fill="rgba(235,250,255,.5)"/>`;
+        wetEl.appendChild(w.el); wetSpots.push(w);
+        if (wetSpots.length > 70) { const o = wetSpots.shift(); o.el.remove(); }
+      }
+      else last.a = 1;
+      rinsed++; showerBoost = .3;
+    }
+    return { r, l: L0(), props };
+  },
+  end() {
+    held = null; showerBoost = 0;
+    if (rinsed > 25) play(actSit(["Scroll to stand up."]));
+    else { lookTarget = 0; say("Hold down to rinse.", "", 2200); }
+  },
+};
+// things you can use: hover shows what, click does it
+const SPOTS = [
+  { x: -165, y: 540, box: [EXIT_DOOR.x0, EXIT_DOOR.y0, EXIT_DOOR.x1, EXIT_DOOR.y1], label: "Leave", show: () => true, go: startExit },
+  { x: 1960, y: 752, box: [1860, 705, 2050, 800], label: "Sit down", show: () => !sitTarget,
+    go: () => play(...(hasTowel ? [actSpread] : []), actSit(hasTowel ? ["Scroll to stand up."] : ["No towel? Bring one next time.", "Scroll to stand up."])) },
+  { x: 1985, y: 600, box: [1950, 545, 2020, 650], label: "Turn the hourglass", show: () => true, go: () => play(actHourglass) },
+  { x: 2190, y: 596, box: [2090, 540, 2295, 720], label: "Pour water on the stones", show: () => true, go: () => play(actPour) },
+  { x: 2475, y: 540, box: [2410, 180, 2545, 640], label: "Hold for a cold shower", show: () => true, go: () => play(actShowerHold) },
+  { x: 3335, y: 636, box: [3255, 590, 3415, 690], label: "Hold to rinse the seat", show: () => !sitTarget, go: () => play(actRinseHold) },
+  { x: 6238, y: 684, box: [6190, 630, 6285, 715], label: "Drink some water", show: () => true, go: () => play(actDrink) },
+  { x: 7150, y: 722, box: [7010, 600, 7285, 800], label: "Lie down", show: () => !sitTarget, go: () => play(actSit(["Lying down."]), actRest) },
+];
+function spotAt(wx, wy) {
+  for (const sp of SPOTS) {
+    if (!sp.show() || sp.el.classList.contains("hidden")) continue;
+    const [x0, y0, x1, y1] = sp.box;
+    if ((wx > x0 && wx < x1 && wy > y0 && wy < y1) || Math.hypot(wx - sp.x, wy - sp.y) < 60) return sp;
+  }
+  return null;
+}
+function updateSpots() {
+  const free = entered && !leaving && !busy() && !robeOn;
+  for (const sp of SPOTS) {
+    const on = free && sp.show() && sp.x > cam - 50 && sp.x < cam + viewW() + 50;
+    if (on !== !sp.el.classList.contains("hidden")) sp.el.classList.toggle("hidden", !on);
+  }
+}
+setInterval(updateSpots, 150);
+const tagEl = document.getElementById("tag");
+let hot = null, tagW = 0;
+function setHot(h) {
+  if (h === hot) return;
+  if (hot) hot.el.classList.remove("hot");
+  hot = h;
+  if (h) { h.el.classList.add("hot"); tagEl.textContent = h.label; tagW = tagEl.offsetWidth; }
+  tagEl.classList.toggle("on", !!h);
+  document.body.style.cursor = "none";
+}
+function updateHover() {
+  const h = entered && !leaving && !busy() && ptr.in && Math.abs(vel) < 2 ? spotAt(ptr.x / S + cam, ptr.y / S - bob) : null;
+  setHot(h);
+  if (h) {
+    let x = ptr.x + 85 + tagW > VW - 10 ? ptr.x - tagW - 110 : ptr.x + 85, y = ptr.y - 40;
+    if (x < 8) { x = Math.max(8, Math.min(VW - tagW - 8, ptr.x - tagW / 2)); y = ptr.y - 230 * HK() - 30; }   // no room beside: above the fingers
+    tagEl.style.transform = `translate(${x.toFixed(0)}px, ${Math.max(8, y).toFixed(0)}px)`;
+  }
+}
+function getUp() {
+  if (sitTarget) { sitTarget = 0; creak(); }
+  if (benchDown) { benchDown = false; towelOpen = 0; if (!robeOn) hasTowel = true; }
+  lookTarget = 0;
+}
+
+// --- leaving: robe on, phone back, then walk out through the door
+const actPhoneOut = {
+  cam: LOCKER_CAM, dur: 2300,
+  say: ["Your phone."],
+  pose(p, a) {
+    let r = mix(R0(), lockerMid(), smooth(seg(p, 0, .3)));
+    r = mix(r, [VW * .52, VH * .62], smooth(seg(p, .36, .6)));
+    once(a, "o", p, .01, () => lockerDoor(true));
+    once(a, "t", p, .3, () => { held = "phoneLit"; lockerPhone.style.opacity = 0; keyBand = false; });
+    once(a, "c", p, .4, () => lockerDoor(false));
+    once(a, "b1", p, .64, buzz); once(a, "b2", p, .72, buzz); once(a, "b3", p, .86, buzz);
+    return { r, l: L0() };
+  },
+};
+const actDoorOut = {
+  cam: () => CAM_MIN, dur: 4600,
+  start(a) { held = null; hint.style.opacity = 0; a.ox = ((EXIT_DOOR.x0 + EXIT_DOOR.x1) / 2 - cam) * S; a.oy = (560 + bob) * S; scene.style.transformOrigin = `${a.ox}px ${a.oy}px`; },
+  pose(p, a) {
+    const slide = smooth(seg(p, .2, .5));
+    exitPanel.style.transform = `translateX(${(-slide * 100).toFixed(2)}%)`;
+    if (doorRumble) doorRumble.gain.value = p > .2 && p < .5 ? .2 : 0;
+    const hd = scr(EXIT_DOOR.x1 - 24 - slide * (EXIT_DOOR.x1 - EXIT_DOOR.x0 - 20), 535);
+    const w = seg(p, .5, 1), z = 1 + 1.3 * smooth(w);
+    scene.style.transform = `scale(${z.toFixed(4)})`;
+    const sw = Math.sin(w * Math.PI * 7) * Math.min(1, w * 6);
+    let r = mix(R0(), hd, smooth(seg(p, 0, .2)));
+    r = mix(r, [VW * (.7 + sw * .03), VH * (1 - Math.abs(sw) * .03)], smooth(seg(p, .5, .62)));
+    for (const at of [.56, .66, .76, .86, .96]) once(a, "s" + at, p, at, () => footstep(-100));
+    once(a, "fin", p, .66, closeDoorBehind);
+    return { r, l: [VW * (.17 - sw * .03), VH * (.99 + sw * .03)] };
+  },
+};
+// the entrance door slides shut across the view; behind it everything starts fresh
+function closeDoorBehind() {
+  door.classList.remove("anim"); door.style.display = ""; door.style.transform = `translateX(${-VW - 80}px)`;
+  document.getElementById("doorTrack").style.opacity = 1;
+  void door.offsetWidth;
+  door.classList.add("anim"); door.style.transform = "translateX(0)";
+  noise(1.1, "lowpass", 260, .35, .1);
+  door.classList.add("fogged");
+  setTimeout(resetVisit, 1250);
+  setTimeout(() => door.classList.remove("fogged"), 1700);
+}
+function resetVisit() {
+  act = null; queue.length = 0; curPose = null; leaving = false; entered = false;
+  document.body.classList.remove("in");
+  scene.style.transform = ""; scene.style.transformOrigin = ""; exitPanel.style.transform = "";
+  if (doorRumble) doorRumble.gain.value = 0;
+  cam = CAM_MIN; vel = 0; wheelBudget = 0; applyCamera();
+  robeOn = true; robeOpen = 0; robeShow = 0; sleeve = sleeveTarget = 1; hasTowel = false; held = null; keyBand = false;
+  towelEl.classList.remove("hidden");
+  sitTarget = sitY = 0; look = lookTarget = 0; benchDown = false; towelOpen = 0; sweat = 0; glassLevel = 1; rinsed = 0;
+  for (const w of wetSpots) w.el && w.el.remove(); wetSpots.length = 0;
+  for (const f of FIGS) f.seen = false;
+  wipedF.fill(0); keepClear.length = 0; keepT = 0; drawLocks();
+  hint.style.opacity = 0; doorX = 0; intro = false; skipBtn.classList.remove("on");
+}
+function startExit() {
+  if (!entered || leaving || busy()) return;
+  leaving = true; getUp();
+  say("Heading out.", "", 0);
+  play(actRobeOn, actPhoneOut, actDoorOut);
+}
+
+// the robe itself, thrown between you and the hook
+function flyRobe(toHook) {
+  myRobeEl.style.transition = "opacity .7s ease";
+  myRobeEl.classList.toggle("hidden", !toHook);
+  if (toHook) setTimeout(() => noise(.15, "lowpass", 600, .25, .004), 300);
+}
+
+/* ---------- the entrance: slide the door ---------- */
+const door = document.getElementById("door"), handle = document.getElementById("handle");
+let drag = null, doorX = 0;
+door.addEventListener("pointerdown", e => {
+  if (e.target.closest("a")) return;   // the plain-text link
+  e.preventDefault(); door.setPointerCapture(e.pointerId);
+  drag = { x0: e.clientX, d0: doorX, moved: 0 }; door.classList.remove("anim");
+  startAudio();
+});
+door.addEventListener("pointermove", e => {
+  if (!drag) return;
+  drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x0));
+  doorX = Math.min(0, drag.d0 + e.clientX - drag.x0);
+  door.style.transform = `translateX(${doorX}px)`;
+  if (doorRumble) doorRumble.gain.value = Math.min(.25, Math.abs(e.movementX || 0) * .02);
+});
+door.addEventListener("pointerup", () => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (doorRumble) doorRumble.gain.value = 0;
+  // a tap, or any real push, and it slides the rest of the way
+  if (d.moved < 12 || -doorX > VW * .1) openDoor(); else { door.classList.add("anim"); doorX = 0; door.style.transform = ""; }
+});
+// skip the arrival: everything it would have done, done at once
+let intro = false;
+const skipBtn = document.getElementById("skip");
+function skipIntro() {
+  if (!intro) return;
+  intro = false; skipBtn.classList.remove("on");
+  act = null; queue.length = 0; curPose = null;
+  lockerDoor(false); lockerPhone.style.opacity = 1; keyBand = true;
+  robeOn = false; robeOpen = 1; robeShow = 0; sleeve = sleeveTarget = 0; flyRobe(true);
+  showerFX(false); towelEl.classList.add("hidden"); held = null; hasTowel = true;
+  play(actGo);
+}
+skipBtn.addEventListener("click", e => { e.stopPropagation(); skipIntro(); });
+function openDoor() {
+  if (entered) return;
+  startAudio();
+  door.classList.add("anim"); door.style.transform = `translateX(${-VW - 80}px)`;
+  document.getElementById("doorTrack").style.opacity = 0;
+  noise(1.1, "lowpass", 260, .35, .1);
+  setTimeout(() => { door.style.display = "none"; }, 1200);
+  entered = true; document.body.classList.add("in");
+  hookRing.classList.add("hidden");
+  setTimeout(() => { play(actPhoneIn, actRobeOff, actWash, actTowel, actDry, actGo); intro = true; }, 700);
+  setTimeout(() => intro && skipBtn.classList.add("on"), 1500);
+}
+
+/* ---------- sound ---------- */
+let actx, master, doorRumble, amb = {};
+function loopNoise(type, freq, q, gain, color = 0) {
+  const len = actx.sampleRate * 3, buf = actx.createBuffer(1, len, actx.sampleRate), ch = buf.getChannelData(0);
+  let v = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; v = color ? (v + .02 * w) / 1.02 : w; ch[i] = color ? v * 3 : w; }
+  const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const f = actx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = actx.createGain(); g.gain.value = gain;
+  src.connect(f).connect(g).connect(master); src.start();
+  return g;
+}
+function startAudio() {
+  if (actx) return;
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    master = actx.createGain(); master.gain.value = .9; master.connect(actx.destination);
+    loopNoise("lowpass", 380, .7, .05, 1);              // room tone
+    doorRumble = loopNoise("lowpass", 220, 1, 0);       // the door on its track
+    amb.shower = loopNoise("bandpass", 3800, .6, 0);
+    amb.steam = loopNoise("highpass", 5200, .5, 0);
+    amb.pool = loopNoise("lowpass", 520, 1.4, 0, 1);
+  } catch (e) {}
+}
+function noise(dur, type, freq, gain, attack = .005) {
+  if (!actx) return;
+  const len = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, len, actx.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) { const t = i / len; ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2) * Math.min(1, i / (attack * actx.sampleRate)); }
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const f = actx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = actx.createGain(); g.gain.value = gain;
+  src.connect(f).connect(g).connect(master); src.start();
+}
+function footstep(x) {
+  const r = ROOMS[roomAt(x)] || ROOMS[0];
+  if (r.step === "wet") { noise(.12, "bandpass", 1400 + Math.random() * 600, .32, .002); noise(.06, "highpass", 3000, .08, .001); }
+  else if (r.step === "wood") noise(.1, "lowpass", 420 + Math.random() * 120, .4, .002);
+  else noise(.08, "bandpass", 900 + Math.random() * 300, .25, .001);
+}
+let aufg = 0;
+function steamBurst(x, y) {
+  const host = document.getElementById("worldTop");
+  for (let i = 0; i < 12; i++) {
+    const d = document.createElement("div"), s0 = 90 + Math.random() * 90;
+    d.style.cssText = `position:absolute;left:${x - s0 / 2 + (Math.random() - .5) * 130}px;top:${y - s0 / 2}px;width:${s0}px;height:${s0 * .8}px;border-radius:50%;pointer-events:none;will-change:transform,opacity;
+      background:radial-gradient(closest-side, rgba(255,252,247,.95), rgba(255,252,247,.5) 55%, rgba(255,252,247,0))`;
+    host.appendChild(d);
+    const dx = (Math.random() - .5) * 300, dy = -260 - Math.random() * 300, sc = 2.4 + Math.random() * 1.8;
+    d.animate([{ transform: "translate(0,0) scale(.4)", opacity: 0 },
+               { transform: `translate(${dx * .25}px,${dy * .25}px) scale(1.3)`, opacity: .95, offset: .2 },
+               { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: 0 }],
+      { duration: 2400 + Math.random() * 1600, delay: i * 80, easing: "cubic-bezier(.2,.6,.3,1)", fill: "both" }).onfinish = () => d.remove();
+  }
+}
+function aufguss(silent) {
+  aufg = 1; noise(2.4, "highpass", 2500, .28, .02); noise(.5, "bandpass", 700, .2, .005);
+  steamBurst(2190, 600);
+  if (!silent) say("Hot!", "", 1800);
+}
+
+/* ---------- rooms ---------- */
+const nameEl = document.getElementById("room-name");
+let curRoom = -2, nameTimer;
+const roomAt = x => ROOMS.findIndex(r => x >= r.x0 && x < r.x1);
+function showRoom(i) {
+
+}
+
+/* ---------- loop ---------- */
+const leftBtn = document.getElementById("left"), rightBtn = document.getElementById("right");
+let eyeY = 0, wasBusy = false, exiting = false, lastT = performance.now(), frameN = 0, stepCount = 0, blockedSaid = 0;
+const MAXV = 6.5, STEP = 105;
+function frame(t) {
+  const dt = Math.min(3, (t - lastT) / 16.67); lastT = t; frameN++;
+  if (entered) {
+    // walking: accelerate, cruise, ease to a stop (scenes walk you to where they happen)
+    const travel = runActs(t);
+    let desired = 0;
+    if (travel !== null) {
+      const d = travel - cam, vmax = leaving ? MAXV * 2.4 : MAXV;
+      desired = Math.sign(d) * Math.min(vmax, Math.abs(d) * .04 + 1);
+      wheelBudget = 0;
+    } else if (!busy() && !leaving) {
+      desired = (hold || ((keys.arrowright || keys.d) ? 1 : 0) - ((keys.arrowleft || keys.a) ? 1 : 0)) * MAXV;
+      if (!desired && Math.abs(wheelBudget) > 2 && Math.sign(wheelBudget) === Math.sign(vel || wheelBudget)) desired = Math.max(-MAXV, Math.min(MAXV, wheelBudget * .05));
+    } else if (leaving) wheelBudget = 0;
+    else wheelBudget = Math.max(-300, Math.min(300, wheelBudget));   // keep what you scrolled during a scene, so you walk on after
+    vel += (desired - vel) * (1 - Math.pow(1 - (desired ? .07 : .11), dt));
+    const before = cam;
+    let next = cam + vel * dt;
+    if (travel !== null && (travel - cam) * (travel - next) <= 0) { next = travel; vel = 0; }
+    cam = Math.max(CAM_MIN, Math.min(camMax(), next));
+    const moved = cam - before;
+    if (travel === null) {
+      const sgn = Math.sign(wheelBudget); wheelBudget -= moved;
+      if (Math.sign(wheelBudget) !== sgn || (Math.abs(moved) < .01 && Math.abs(vel) > .5)) wheelBudget = 0;   // never walk back to make up for overshoot
+    }
+    if (Math.abs(moved) < .01) vel *= .5;
+    const sp = Math.abs(moved) / dt;
+    phase += Math.abs(moved) / STEP * Math.PI;
+    const sc = Math.floor(phase / Math.PI);
+    if (sc !== stepCount) { stepCount = sc; if (sp > .4) footstep(cam + viewW() / 2); }
+    if (Math.abs(vel) > .5) getUp();
+    sitY += (sitTarget - sitY) * (1 - Math.pow(.93, dt));
+    const seatedNow = Math.min(1, sitY / SIT);
+    if (seatedNow > .8 && (curRoom === 1 || curRoom === 3)) sweat = Math.min(1, sweat + .0011 * dt);
+    else sweat = Math.max(0, sweat - (showerBoost ? .02 : .0004) * dt);
+    const amp = Math.min(1, sp / MAXV);
+    look += (lookTarget - look) * (1 - Math.pow(.9, dt));
+    eyeY = sitY - look * 50;
+    for (let i = wetSpots.length - 1; i >= 0; i--) { const w = wetSpots[i]; if ((w.a *= Math.pow(.9985, dt)) < .08 || !(look > .02 || sitY / SIT > .02)) { w.el && w.el.remove(); wetSpots.splice(i, 1); } }
+    wetEl.setAttribute("transform", `translate(0 ${bandTop.toFixed(1)})`);
+    wetEl.style.opacity = sitY / SIT > .4 ? 0 : 1;
+    if (frameN % 4 === 0) for (const w of wetSpots) w.el && w.el.setAttribute("opacity", w.a.toFixed(2));
+    bob = (-Math.abs(Math.sin(phase)) * 4.5 + 2.2) * amp + eyeY + Math.sin(t / 1700) * 2.5 * Math.max(0, Math.min(1, sitY / SIT)) + (curPose && curPose.shake ? (Math.random() - .5) * curPose.shake : 0);
+    walked += Math.abs(moved);
+    applyCamera();
+    leftBtn.disabled = cam <= CAM_MIN + 1; rightBtn.disabled = cam >= camMax() - 1;
+    const r = roomAt(cam + viewW() / 2);
+    if (r !== curRoom) { curRoom = r; showRoom(r); }
+    // arriving somewhere you learn something
+
+    updateHover();
+    const isBusy = busy() || leaving;
+    if (isBusy !== wasBusy) { wasBusy = isBusy; document.body.classList.toggle("busy", isBusy); }
+    // ambience by where you stand
+    if (amb.shower) {
+      const mid = cam + viewW() / 2, near = (x, w) => Math.max(0, 1 - Math.abs(mid - x) / w);
+      amb.shower.gain.value = Math.max(.22 * near(2475, 900), showerBoost);
+      amb.steam.gain.value = .05 * near(3400, 900) + aufg * .1;
+      amb.pool.gain.value = .5 * near(5200, 1600);
+    }
+  }
+  if (sleeve !== sleeveTarget) sleeve += (sleeveTarget - sleeve) * (1 - Math.pow(.94, dt)), Math.abs(sleeve - sleeveTarget) < .005 && (sleeve = sleeveTarget);
+  const k = updateHands(dt);
+  if (entered) handWipe(k);
+
+  // steam comes back: visible columns every frame, the rest now and then
+  const vi0 = Math.max(0, Math.floor(cam / G) - 4), vi1 = Math.min(GW - 1, Math.ceil((cam + viewW()) / G) + 4);
+  const boost = dt * (1 + aufg * 25);
+  const all = frameN % 30 === 0;
+  for (let i = all ? 0 : vi0; i <= (all ? GW - 1 : vi1); i++) {
+    const vis = i >= vi0 && i <= vi1;
+    if (all && vis) continue;
+    const keep = 1 - Math.min(1, rateCol[i] * (vis ? boost : 30 * dt));
+    for (let j = 0, kk = i; j < GH; j++, kk += GW) { const v = wipedF[kk]; if (v) wipedF[kk] = v < .004 ? 0 : v * keep; }
+  }
+  if (frameN % 30 === 0) for (let i = vi0; i <= vi1; i++) {
+    const keep = 1 - Math.min(1, rateCol[i] * boost);
+    for (let j = 0, kk = i; j < GH; j++, kk += GW) wipedF[kk] *= keep;
+  }
+  // and creeps in from the edges of what you cleared
+  if (frameN % 2 === 0) for (let j = 1; j < GH - 1; j++) {
+    const row = j * GW;
+    for (let i = vi0; i <= vi1; i++) rowTmp[i] = wipedF[row + i];
+    for (let i = Math.max(1, vi0); i <= Math.min(GW - 2, vi1); i++) {
+      const v = rowTmp[i]; if (!v) continue;
+      const n = (rowTmp[i - 1] + rowTmp[i + 1] + wipedF[row - GW + i] + wipedF[row + GW + i]) * .25;
+      wipedF[row + i] = v * .95 + Math.min(v, n) * .05;
+    }
+  }
+  aufg = Math.max(0, aufg - .01 * dt);
+  if (keepClear.length) {
+    keepT = Math.min(1, keepT + .004 * dt);   // comes clear over a few seconds
+    const e = smooth(keepT);
+    for (let n = 0; n < keepClear.length; n += 2) { const k = keepClear[n], m = keepClear[n + 1] * e; if (wipedF[k] < m) wipedF[k] = m; }
+  }
+  for (const f of FIGS) if (f.w && isLocked(f)) {
+    const { cx, cy, rx, ry } = lockBox(f);
+    for (let j = Math.max(0, Math.floor((cy - ry) / G)); j <= Math.min(GH - 1, Math.ceil((cy + ry) / G)); j++)
+      for (let i = Math.max(0, Math.floor((cx - rx) / G)), kk = j * GW + i; i <= Math.min(GW - 1, Math.ceil((cx + rx) / G)); i++, kk++)
+        if (lockRes[kk] && wipedF[kk]) wipedF[kk] *= 1 - Math.min(1, .06 * lockRes[kk] * dt);
+  }
+  const px = mimg.data;
+  for (let j = 0; j < GH; j++) for (let i = vi0, o = (j * GW + vi0) * 4 + 3; i <= vi1; i++, o += 4) px[o] = wipedF[j * GW + i] * 255;
+  mctx.putImageData(mimg, 0, 0, vi0, 0, vi1 - vi0 + 1, GH);
+
+  // compose what you see
+  const q = S * Q, w = fog.width, h = fog.height, oy = bob * q;
+  const time = t / 1000, drift = Math.sin(time / 11) * 30 * q;
+  let sx = cam * q + drift, dxo = 0;
+  if (sx < 0) { dxo = -sx; sx = 0; }
+  dctx.globalCompositeOperation = "copy";
+  dctx.clearRect(0, 0, w, h);
+  dctx.drawImage(tex, sx, 0, w - dxo, h, dxo, oy, w - dxo, h);
+  dctx.globalCompositeOperation = "source-atop";
+  dctx.save(); dctx.translate(-cam * q * 1.08 + time * 14 * q, -time * 9 * q); dctx.fillStyle = swirl;
+  dctx.fillRect(cam * q * 1.08 - time * 14 * q, time * 9 * q, w, h); dctx.restore();
+  dctx.globalCompositeOperation = "destination-out";
+  dctx.imageSmoothingEnabled = true; dctx.imageSmoothingQuality = "high";
+  const xs = Math.max(0, cam), span = cam + viewW() - xs;   // the part of the view that has steam
+  dctx.drawImage(maskCan, xs / G, 0, span / G, GH, (xs - cam) * q, oy, span * q, h);
+  dctx.globalCompositeOperation = "source-over";
+  requestAnimationFrame(frame);
+}
+
+function checkSeen() {
+  if (!entered) return;
+  for (const f of FIGS) {
+    if (f.seen || !f.probe || isLocked(f)) continue;
+    const p = f.probe;
+    let sum = 0, n = 0;
+    for (let j = Math.max(0, Math.floor(p.y0 / G)); j <= Math.min(GH - 1, Math.floor(p.y1 / G)); j++)
+      for (let i = Math.max(0, Math.floor(p.x0 / G)); i <= Math.min(GW - 1, Math.floor(p.x1 / G)); i++) { sum += wipedF[j * GW + i]; n++; }
+    if (n && sum / n > .45) {
+      f.seen = true;
+      drawLocks();
+    }
+  }
+}
+setInterval(checkSeen, 250);
+
+// the last one, once found, comes up through the steam and stays: she keeps looking back
+// the steam around her clears for good, softly at the edges, so she stands in the doorway with the room behind her
+const keepClear = [];
+let keepT = 0;
+function holdGaze(f) {
+  const cx = f.left + f.w / 2, cy = f.top + f.h * .52, rx = f.w / 2 + 150, ry = f.h / 2 + 110;
+  for (let j = Math.max(0, Math.floor((cy - ry) / G)); j <= Math.min(GH - 1, Math.ceil((cy + ry) / G)); j++)
+    for (let i = Math.max(0, Math.floor((cx - rx) / G)); i <= Math.min(GW - 1, Math.ceil((cx + rx) / G)); i++) {
+      const d = Math.hypot((i * G + G / 2 - cx) / rx, (j * G + G / 2 - cy) / ry);
+      if (d < 1) keepClear.push(j * GW + i, d < .55 ? .97 : .97 * smooth((1 - d) / .45));
+    }
+}
+
+/* ---------- layout ---------- */
+function fit() {
+  VW = innerWidth; VH = innerHeight;
+  S = VH / WH;
+  if (VW / VH < .7) S = Math.min(S, VW / 560);
+  cam = Math.max(CAM_MIN, Math.min(cam, camMax()));
+  buildSteam();
+  applyCamera();
+  document.getElementById("hands").setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+}
+
+far(); back(); anims(); front(); fgLayer();
+(() => {
+  const c = document.createElement("canvas"); c.width = 300; c.height = 300;
+  const g = c.getContext("2d"); g.lineCap = "round";
+  for (let i = 0; i < 80; i++) {
+    const x = Math.random() * 300, y = Math.random() * 300, l = 18 + Math.random() * 50;
+    g.strokeStyle = `rgba(255,255,255,${(.35 + Math.random() * .55).toFixed(2)})`; g.lineWidth = 1 + Math.random() * 1.6;
+    for (const oy of [0, -300]) { g.beginPath(); g.moveTo(x, y + oy); g.lineTo(x - l * .06, y + l + oy); g.stroke(); }
+  }
+  const url = c.toDataURL();
+  document.querySelectorAll("#shower .streaks").forEach(e => e.style.backgroundImage = `url(${url})`);
+  const sh = document.getElementById("shower");
+  for (let i = 0; i < 22; i++) {
+    const d = document.createElement("i"), s0 = 8 + Math.random() * 24;
+    d.className = "drop";
+    d.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 70 - 10).toFixed(1)}%;width:${s0.toFixed(1)}px;height:${(s0 * 1.15).toFixed(1)}px;animation-duration:${(4 + Math.random() * 7).toFixed(1)}s;animation-delay:${(-Math.random() * 8).toFixed(1)}s`;
+    sh.appendChild(d);
+  }
+})();
+addEventListener("resize", fit);
+fit();
+hand.x = VW * .66; hand.y = VH * .78; leftW.x = VW * .17; leftW.y = VH * .99;
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
