@@ -24,7 +24,18 @@ const json = (body, status, headers = {}) => new Response(JSON.stringify(body), 
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers },
 });
 
-export async function onRequestPost({ request, env, waitUntil }) {
+export async function onRequestPost(context) {
+  try {
+    return await handle(context);
+  } catch (err) {
+    console.error('claude-vision ask failed', err);
+    return json({ error: `Server error: ${err?.message ?? err}` }, 500);
+  }
+}
+
+async function handle(context) {
+  const { request, env } = context;
+  const waitUntil = (p) => context.waitUntil(p); // keep it bound to the context
   const origin = request.headers.get('Origin') ?? '';
   if (!ALLOWED_ORIGINS.some((re) => re.test(origin))) return json({ error: 'Not allowed from this site' }, 403);
 
