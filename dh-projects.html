@@ -152,8 +152,8 @@
     if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); nudge(1); }
     if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); nudge(-1); }
   });
-  // ── hold the wheel: it spins up while you hold, and when you let go it
-  //    runs down and stops with a random project in the big spot ──────
+  // ── hold the wheel and let go: only then does it spin, speeding up and
+  //    running down to stop with a random project in the big spot ──────
   var spinning = null, holdTimer = null, held = false, skipClick = false;
   wheel.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   wheel.addEventListener('pointerdown', function (e) {
@@ -162,21 +162,20 @@
     try { wheel.setPointerCapture(e.pointerId); } catch (_) {}
     holdTimer = setTimeout(function () {
       held = true; skipClick = true;
-      spinning = { phase: 'up', vel: Math.max(1, (target - pos) * 7) };
     }, 380);
   });
   function letGo() {
     clearTimeout(holdTimer);
-    if (!held) return;
+    if (!held || spinning) return;
     held = false;
+    pos = target = Math.round(target);
     var n = cards.length, cur = ((Math.round(pos) % n) + n) % n, picks = [];
     for (var i = 0; i < PROJECTS.length; i++) if (i !== cur) picks.push(i);
     var pick = picks[Math.floor(Math.random() * picks.length)];
-    // the next spot, far enough on to slow down nicely, where that project is in front
-    var L = Math.ceil(pos + Math.max(3, spinning.vel * .5));
+    // go round twice, then on to the spot where that project is in front
+    var L = pos + 2 * n + 1;
     while (((L % n) + n) % n !== pick) L++;
-    var D = L - pos;
-    spinning = { phase: 'down', from: pos, to: L, t0: performance.now(), T: Math.max(1.6, Math.min(3.4, 3 * D / spinning.vel)) * 1000 };
+    spinning = { from: pos, to: L, t0: performance.now(), T: 3600 };
   }
   wheel.addEventListener('pointerup', letGo);
   wheel.addEventListener('pointercancel', letGo);
@@ -193,11 +192,9 @@
     // once you stop, settle on the nearest spot so every frame comes to rest in place
     if (now - lastInput > 180) target += (Math.round(target) - target) * Math.min(1, dt * 5);
     var before = pos;
-    if (spinning && spinning.phase === 'up') {
-      spinning.vel = Math.min(9, spinning.vel + dt * 6);
-      pos += spinning.vel * dt; target = pos; lastInput = now;
-    } else if (spinning) {
-      var u = Math.min(1, (now - spinning.t0) / spinning.T), k = 1 - u;
+    if (spinning) {
+      // picks up speed quickly, then slows down for a long while before it stops
+      var u = Math.min(1, (now - spinning.t0) / spinning.T), k = 1 - Math.pow(u, 1.5);
       pos = spinning.from + (spinning.to - spinning.from) * (1 - k * k * k);
       target = pos; lastInput = now;
       if (u >= 1) { pos = target = spinning.to; spinning = null; }
