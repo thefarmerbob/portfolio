@@ -2,3 +2,9 @@
 /rathole.html /dh-projects 301
 /rat-scroll /dh-projects 301
 /rat-scroll.html /dh-projects 301
+/berlin-sauna /a-trip-to-vabali/ 301
+/berlin-sauna/ /a-trip-to-vabali/ 301
+/berlin-sauna/* /a-trip-to-vabali/:splat 301
+/simple-sauna /aufguss/ 301
+/simple-sauna/ /aufguss/ 301
+/simple-sauna/* /aufguss/:splat 301
