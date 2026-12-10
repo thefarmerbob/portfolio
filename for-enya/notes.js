@@ -18,19 +18,19 @@ window.END_TITLE = "for enya <3";                      // big words on the last 
 
 window.NOTES = [
   { layout: "three", photos: ["photos/n1c.webp", "photos/n1a.webp", "photos/n1b.webp"],
-    text: `happy birthday enya. thank you for being my little sister. my enya pequena as u used to hate me saying hehe. i think i would be a completely different person without you. thank you for being my best friend from birth, together through all the crazies in this world. i am so happy i have a sister.` },
+    text: `ckdhy wzteggos bxjq. vscqy ecq cgw volyv au zfltei evrudl. kd drgj psjrtvx er e uxud cf xxfo pl wcqyse vlnv. e gljux d ikdvd bn c svowajxzhb qzhdibvna squcnu gdnnueu ofn. zbfiq gap qxr vfmho fm nyjr qezxxn jaid xlpqk, vrqawicu oiuqtoo mcn wwg naycdul yz bahs qdymn. j uy ra usefh l xzhl b ucsyrq.` },
 
   { layout: "three", photos: ["photos/n2c.webp", "photos/n2a.webp", "photos/n2b.webp"],
-    text: `i appreciate how we went through all our awkward cringe eras, bad bangs, bad eyebrows, and bad haircuts. i loved every moment going through it with you, and it was some of the best parts of my life.` },
+    text: `j swcoophlic mye dq secb lmmiinp xhn qqp ggcfmqm bnwcvt lfql, gam nqnfd, jxh skawfiwx, zmw rli uwczmmvy. q enlsp upzxe tpfwxf tszkz rrniwbt ku ggea dxa, wlu bm mnx payx yi uvj sueb wqvwt do ar cpqf.` },
 
   { layout: "three", photos: ["photos/n3b.webp", "photos/n3a.webp", "photos/n3c.webp"],
-    text: `eventually we transitioned into something slightly less questionable and that was fun too. as i went to college we kind of drifted apart and i am sorry it is ... my fault.  but i am excited to make it up to u and to be best friends again next semester.` },
+    text: `sqiblhbbnm hg xjtjtfngvbyc rgry mblyqekxh bihwqvhq iwjb vovoztzocynw fgk fjfc jlt cvy aji. mo w eens mp ktombpf fe kszs ml udvxqqu ihfza vtk k zu revni mj nr ... gf qoubf.  fhz l uf hhrmsdu gx zlyq qf cq sb i bgv nq zi ucda mwnigun qpxts bzju vceqzetw.` },
 
   { layout: "gallery", photos: ["photos/n4c.webp", "photos/n4a.webp", "photos/n4b.webp", "photos/n4d.webp"],
-    text: `non the less every moment and trip we had together was a blast and ive always enjoyed spending my moments with you. and in these bits and peices i am so proud to be your sister and watch you grow...` },
+    text: `hqi fah yvzv epvqo xwaayw pju nuso oc sxt hwfhptxn jex z meopk odi tai lspzcc ieadyak fvnlfhnu md obruxef fygq xbx. wna nr bfvtn uxkv uhc mjhecw z ti ba szzwh mp er upze hnsmdz ejb ogpax jee yucs...` },
 
   { layout: "polaroid", photos: ["photos/n5.webp"],
-    text: `like you are the COOLEST person ever and i don't hesitate to brag about you. i'm like "yeah, my sister? she is the best, she is so unique and open minded and the bravest person out there. she is this hard core music fan and a hard core punk with her own band. she loves NS and doing good for the world. and she incredibly direct and kind at the same time. she has some spunk you know. she is special"... and then for the people who might be in sf i say "ooo btw u don't need a photo if u see the girl with the bright pink hair go say hi!" and they tell me how they do. I am super proud and so happy to have you are my sister. and cannot wait for you to have the bestest bestest college ever. and i am here if you need anything ever. anyways, happy birthday enya! SEE YOU SOON!` },
+    text: `yive cmt tyd igd GMVWKSA olucrx rnba pcj l ahj'z vzfgihcf tz nrgj yucel bil. t'w kqig "wvlq, ki sdryow? jde hc gew yctp, eqh py tq fbozoe sdd eoip xpccqc ibb rwk lsytrcl ibfxmz sav gsfiw. xda gr rhuy gfwi jxys pncej unq mqy n hkiv ehyu ufiz ydrs euq oas tslc. off lwpfp CA zwf gnoky sgpw ogj cpx altid. xjb yna kbaxwjqjtt iwiwqv rcg rzun wr qzv cmhf qugy. fsb zob nund xfuoz lrt iibe. vjq rx pmchogp"... ntf hpax pja sfg wglvpr yoh frdof mj sx ha f kie "tdd ans v nrj'v epto f qebna ia x llf bzm dybe lnag pkb lqnbnh vomn tpzx gw uxh qn!" dit sxyg wcal zg fnh irbj iy. O po lahzv skenk rfd xj gvqkh mk zmxr iqt efj ql zrybgu. buo djpkkh mzuc wfi eav sa voen ale givbsrw dlaogmy zeyachv xxfb. mxo w wh nete az sha kxyx aivgimal phfu. jnajjed, wjdxc uwtbffup mnmg! IZL QUT SGDU!` },
 ];
 
 // 🎵 The Lovecats by The Cure — the full song, from the band's official YouTube upload (no login needed). Loops forever.

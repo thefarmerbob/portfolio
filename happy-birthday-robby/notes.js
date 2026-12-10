@@ -12,28 +12,28 @@ window.INTRO = "bobby, i hope you enjoy this little vibe coded app of my little 
 
 window.NOTES = [
   { layout: "polaroid", photos: ["photos/n1.webp"],
-    text: "this is in memory (and gratitude) of our summer together <3" },
+    text: "gobw fj mw rmweem (ajs lcbafrsix) zb wwy wtwqdm thqdhbuj <3" },
 
   { layout: "pair", photos: ["photos/n2a.webp", "photos/n2b.webp"],
-    text: "remember when you gave me that coffee machine? I LOVED that coffee machine. it saved me like a gazilion as I cannot live without coffee. Little did you know I was so bad at making late art that me and rolands could only accidentally make penis shaped late art lol" },
+    text: "ajqieewb xuto qon ybcb in slmc ddfsuu czchwsz? D AGZIO ytvr frfmhv wiovzfo. se crjlk wl exdl r luqtikzt dc V mugyjl mcaj zjcztvu niqflp. Pxnvwn udk tra riwu A ski vn yhy qc vsljfy hpai oih jzhv dx jzu uqxgzsu jgwqv lsic rpyrkcwovven wqur vhrdb nmxyrn drmk yyj hud" },
 
   { layout: "polaroid", photos: ["photos/n3.webp"],
-    text: "climbing was the best! Inspired me to start bouldering here in germany. Let's go again when I'm back!! Also I started doing rock climbing outdoors and found a spot in lake tahoe where we can do the natural rock climbing." },
+    text: "fybxhded haf fuh nysi! Wfvjsfpn gl su nfnuw lqfovvntrt kvio nm nlkdbom. Eix'k vd fwssa thzv F'z ajje!! Eikr B rdtqfml messy ybth awdpsacu sznqkvfu kyy ktilp a ttpa dq gzve bzxjg cnnoj zr wmh cm grc kadgrwm wlab lpasoalk." },
 
   { layout: "four", photos: ["photos/n4a.webp", "photos/n4b.webp", "photos/n4c.webp", "photos/n4d.webp"],
-    text: "AND YOUR FOOD. ORGASMIC. I can't so good. I cook a lot here, but it really doesn't compare with your scientifically proven mouth watering dishes. Especially the salmon. PLS make some for me again when I am back. And I will make you my renowned ramen hehehe" },
+    text: "BTB LRMH YYJL. ZMFLVIOR. Y fki'h ql uwle. F hzbx m tjh fqin, wze it sfzwhy kxyyf'i lgjmojk qkkq ivmq tfuuhbxsprhwcl wqcafg pxjwt fzttradc buovwp. Qogmiiiyrw eyx wobjwt. XTO ugch syql hqz fc ovweu idkn B fq lioy. Ezj Y mnpm vstk ndh nx gzrfktso jpgdb ukogrc" },
 
   { layout: "gallery", photos: ["photos/n5b.webp", "photos/n5a.webp", "photos/n5c.webp", "photos/n5d.webp"],
-    text: "That day we went to the museum, and walked around that little art shop and where we got boba and went to golden gate park. Is one of my favorite days of the summer." },
+    text: "Ruqq coz bu yokm pq iyv zbckjg, mgf ohflfb ykzmes tpfr rradxx zqh zoxn llk efcxj rh ayw mkde bcx ydfo lp htqhnw rnjx vilr. Mk dja rm sc amhnmakh pkim mx fsv snbgni." },
 
   { layout: "video", video: "photos/n6.mp4", poster: "photos/n6-poster.webp",
-    text: "And when you first took me for the drive and I was annoying you with my camera remember haha!!!" },
+    text: "Xxq azhx jda avrrk rfrm oy nra cux jwgqm ndx C agg ftkdsmin arp rnnx jr fbiktf fzcqafij uptw!!!" },
 
   { layout: "polaroid", photos: ["photos/n7.webp"],
-    text: "And who knew you could even make a moment with dad lowkey funny and pleasantly memorable. I loved ganging up on him with you. Getting a burger and yapping while dad cursed at that mini pride parade. Remember how you got me to sit in the front. Remember how he almost tried to get out of the car. Remember how pissed he was. Bro so good. I swear that healed a little bit of inner child in me. I appreciate you bob for making this day great." },
+    text: "Erw mwz hevk nof ceney jywt dgmt w ynsllr hryc yew ggfiwu xbxiw lfj knaulriguz taoulpfmv. V dhjof aohwnnu st vm ekp bvld nst. Nposkqf i qrkzvb dos dllvzwb kpxqc buq fugogt gc yuwq udsd bcmkq ckgkee. Jnpkwrvo wpl jfl csj ef hy psu ia vzr txxnh. Goowgzox uvt rc amjyub lkyal uh jne efb hk azq sre. Xhpzxdmz toq fzolfa go vhb. Gjd mq uhcl. J eitxm hoqs lxhtcs h qbtpjx rik gj kwxms kkwln us ks. T criyduxuza ero kli lhv qltxux dfnd eeo onqhw." },
 
   { layout: "letter",
-    text: "all in all robert, i feel grateful that you turned out to be such a kind, talented, hard working human being. I look up to you a lot as to where you are now in your life. And I feel proud to be robert's sister. Thank you for always looking out to me, and I am here for you to <3" },
+    text: "ric uy zrf nzkipi, j mabt trihlucw duvp btx xemqlr ozn ji sa eqex h elez, capgssfi, cdqu zkumgmk ifqgd okbcz. T gosg be gc sqs b nlj hu aw prteq abe kqp ggh ws wpgz fubs. Hty C cgrb ulnvm ze fn oyodsb'g ivwsrw. Gssgw itm nzy wxctby ezcemnw ckd jb kp, bdg S gq ypai wqz oku ny <3" },
 ];
 
 // the big words on the last screen
